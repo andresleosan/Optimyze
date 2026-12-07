@@ -1,0 +1,26 @@
+{
+  "id": "WEB-18",
+  "titulo": "Comprobaciones de publicación para todas las páginas",
+  "estado": "hecho",
+  "responsable": "desarrollo",
+  "criterio": [
+    "check:release recorre todas las páginas de dist salvo el 404 y el seguimiento y falla, también con --strict, si falta canonical propio, hreflang en, es o x-default, reciprocidad, un único h1, título único, JSON-LD válido o presencia en el sitemap.",
+    "public/robots.txt declara el sitemap del dominio y check:release comprueba que coincide con site."
+  ],
+  "depende": [
+    "WEB-02"
+  ],
+  "comprueba": [],
+  "recursos": [
+    "scripts/check-release.mjs",
+    "public/robots.txt"
+  ],
+  "hecho": "check:release valida canonical, hreflang con reciprocidad, h1, título único, JSON-LD y sitemap en las 15 páginas indexables, y la línea Sitemap de robots.txt.",
+  "falta": "",
+  "bloqueo": "",
+  "siguiente": "",
+  "evidencia": [
+    "2026-12-07: check:release pasa y lista los pendientes del dueño como avisos; --strict falla solo por pendientes del dueño; quitar el hreflang x-default de una copia de una página hace fallar con un mensaje claro."
+  ],
+  "actualizado": "2026-12-07"
+}

@@ -24,6 +24,7 @@ if (!existsSync('dist/index.html')) {
   process.exit(1);
 }
 const todos = archivos('dist');
+const seguimientoHtml = 'dist/es/seguimiento/index.html';
 const paginas = { en: leer('dist/index.html'), es: leer('dist/es/index.html') };
 
 // 2. Las dos portadas existen, con su idioma, sus alternativas y su titular.
@@ -33,6 +34,47 @@ for (const [idioma, html] of Object.entries(paginas)) {
   if (!/<h1[^>]*>[^<]{20,}/.test(html)) fallos.push(`portada ${idioma}: falta el titular`);
   if (/<meta[^>]+name="robots"[^>]+noindex/i.test(html)) fallos.push(`portada ${idioma}: lleva noindex en el HTML`);
 }
+
+// 2b. Todas las páginas (salvo 404 y seguimiento): canonical, hreflang, un h1, título único, JSON-LD y sitemap.
+const sitio = (leer('astro.config.mjs').match(/site:\s*'([^']+)'/)?.[1] ?? '').replace(/\/$/, '');
+const sitemap = existsSync('dist/sitemap-0.xml') ? leer('dist/sitemap-0.xml') : '';
+if (!sitemap) fallos.push('falta dist/sitemap-0.xml');
+const atributo = (tag, n) => tag.match(new RegExp(`\\s${n}="([^"]*)"`))?.[1];
+const enlaces = (html) => Array.from(html.matchAll(/<link\s[^>]*>/g), (m) => m[0]);
+const alternativas = (html) =>
+  Object.fromEntries(enlaces(html).filter((t) => atributo(t, 'rel') === 'alternate' && atributo(t, 'hreflang')).map((t) => [atributo(t, 'hreflang'), atributo(t, 'href')]));
+const url = (f) => `${sitio}/${f.replace(/^dist\//, '').replace(/index\.html$/, '')}`;
+const htmls = todos.filter((f) => f.endsWith('index.html') && f !== 'dist/404.html' && f !== seguimientoHtml);
+const titulos = new Map();
+for (const f of htmls) {
+  const html = leer(f);
+  const propia = url(f);
+  const canon = enlaces(html).map((t) => (atributo(t, 'rel') === 'canonical' ? atributo(t, 'href') : null)).find(Boolean);
+  if (canon !== propia) fallos.push(`${f}: canonical ${canon ?? 'ausente'}, debería ser ${propia}`);
+  const alt = alternativas(html);
+  for (const h of ['en', 'es', 'x-default']) if (!alt[h]) fallos.push(`${f}: falta hreflang ${h}`);
+  if (alt.en && alt.es) {
+    const otra = leer(join('dist', (propia === alt.en ? alt.es : alt.en).replace(sitio, ''), 'index.html'));
+    const reciproca = alternativas(otra);
+    if (reciproca.en !== alt.en || reciproca.es !== alt.es) fallos.push(`${f}: hreflang sin reciprocidad con su alternativa`);
+  }
+  const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
+  if (h1 !== 1) fallos.push(`${f}: ${h1} etiquetas h1, debe haber una`);
+  const titulo = html.match(/<title[^>]*>([^<]*)<\/title>/)?.[1].trim();
+  if (!titulo) fallos.push(`${f}: falta title`);
+  else if (titulos.has(titulo)) fallos.push(`${f}: title repetido con ${titulos.get(titulo)}`);
+  else titulos.set(titulo, f);
+  for (const m of html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    try {
+      JSON.parse(m[1]);
+    } catch {
+      fallos.push(`${f}: JSON-LD que no es JSON válido`);
+    }
+  }
+  if (!sitemap.includes(`<loc>${propia}</loc>`)) fallos.push(`${f}: ${propia} no está en sitemap-0.xml`);
+}
+const robots = leer('public/robots.txt').match(/^Sitemap:\s*(\S+)/m)?.[1];
+if (robots !== `${sitio}/sitemap-index.xml`) fallos.push(`public/robots.txt: Sitemap ${robots ?? 'ausente'}, debería ser ${sitio}/sitemap-index.xml`);
 
 // 3. La regla noindex solo afecta a la vista previa (pages.dev), nunca al dominio propio.
 const reglas = leer('dist/_headers').split(/\n\s*\n/).filter((r) => r.includes('noindex'));
@@ -65,7 +107,7 @@ for (const f of todos.filter((f) => f.endsWith('.html'))) {
 }
 if (!existsSync('dist/privacy/index.html') || !existsSync('dist/es/privacidad/index.html')) pendientes.add('privacidad');
 if (Object.values(paginas).some((h) => h.includes('https://example.com'))) pendientes.add('dominio');
-const seguimiento = 'dist/es/seguimiento/index.html';
+const seguimiento = seguimientoHtml;
 if (existsSync(seguimiento)) {
   const visibles = new Set(Array.from(leer(seguimiento).matchAll(/data-requisito-pendiente="([a-z]+)"/g), (m) => m[1]));
   if (visibles.size !== pendientes.size || [...pendientes].some((p) => !visibles.has(p))) {
