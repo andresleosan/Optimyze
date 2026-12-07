@@ -1,0 +1,28 @@
+{
+  "id": "WEB-16",
+  "titulo": "Texto borrador del hub y de los cinco servicios en dos idiomas",
+  "estado": "hecho",
+  "responsable": "desarrollo",
+  "criterio": [
+    "Hub y cinco servicios (marca, seo, redes, foto-video, web) en español e inglés, con las mismas partes y preguntas.",
+    "Cada página tiene entre 250 y 400 palabras visibles, título de 50 a 60 caracteres y descripción de 120 a 155, únicos por idioma.",
+    "Todos los H1 incluyen Jersey. Sin precios, plazos, cifras, garantías, teléfono ni la palabra agencia/agency.",
+    "revisado en false en los dos archivos hasta que el dueño apruebe el texto."
+  ],
+  "depende": [],
+  "comprueba": [],
+  "recursos": [
+    "src/contenido/servicios.es.ts",
+    "src/contenido/servicios.en.ts"
+  ],
+  "hecho": "Borrador completo escrito primero en español y adaptado al inglés británico, ampliando solo lo que ya dicen los pilares, el apoyo técnico, el equipo, las preguntas y el contacto.",
+  "falta": "",
+  "bloqueo": "",
+  "siguiente": "",
+  "evidencia": [
+    "2026-12-07: recuento por script de palabras, títulos y descripciones dentro de los rangos en las 12 páginas.",
+    "2026-12-07: grep de agency, agencia, guarant, garantiz, whatsapp, £ y plazos sobre los dos archivos: sin resultados.",
+    "2026-12-07: pnpm check sin errores; pnpm exec vitest run src/contenido: 10 pruebas pasan."
+  ],
+  "actualizado": "2026-12-07"
+}

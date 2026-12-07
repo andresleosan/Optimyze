@@ -1,6 +1,8 @@
 import { en } from './en';
 import { es } from './es';
-import type { Contenido, Idioma } from './tipos';
+import { servicios as serviciosEn } from './servicios.en';
+import { servicios as serviciosEs } from './servicios.es';
+import type { Contenido, ContenidoServicios, Idioma } from './tipos';
 
 export const contenidos: Record<Idioma, Contenido> = { en, es };
 
@@ -10,12 +12,33 @@ export const idiomas: Record<Idioma, { html: string; hreflang: string; ruta: str
   es: { html: 'es', hreflang: 'es', ruta: '/es/' },
 };
 
+export const servicios: Record<Idioma, ContenidoServicios> = { en: serviciosEn, es: serviciosEs };
+
+const baseServicios: Record<Idioma, string> = { en: '/services/', es: '/es/servicios/' };
+
+/** Ruta del hub de servicios, con barra final. */
+export function rutaHub(idioma: Idioma): string {
+  return baseServicios[idioma];
+}
+
+/** Ruta de una página de servicio por su id, con barra final. */
+export function rutaServicio(idioma: Idioma, id: string): string {
+  const servicio = servicios[idioma].lista.find((s) => s.id === id);
+  if (!servicio) throw new Error(`Servicio desconocido: ${id}`);
+  return `${baseServicios[idioma]}${servicio.slug}/`;
+}
+
 export const rutasPrivacidad = { en: '/privacy/', es: '/es/privacidad/' };
 
 interface Identidad {
   nombreLegal: string;
   forma: Record<Idioma, string>;
   direccion: string;
+  calle: string;
+  localidad: string;
+  codigoPostal: string;
+  /** Código ISO 3166-1 alfa-2. */
+  pais: string;
   numeroRegistro?: string;
 }
 
@@ -36,6 +59,10 @@ export const negocio = {
       nombreLegal: 'Optimyze',
       forma: { en: 'Sole trader', es: 'Autónomo' },
       direccion: '42 Bath Street, St Helier, JE2 4ST, Jersey',
+      calle: '42 Bath Street',
+      localidad: 'St Helier',
+      codigoPostal: 'JE2 4ST',
+      pais: 'JE',
     } as Identidad | null,
     confirmado: true,
   },

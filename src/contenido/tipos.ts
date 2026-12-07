@@ -30,6 +30,50 @@ export interface Pregunta {
   respuesta: string;
 }
 
+export interface Servicio {
+  /** Igual en los dos idiomas: empareja las rutas. */
+  id: string;
+  /** Segmento de ruta en este idioma. */
+  slug: string;
+  /** Índice en `servicios.pilares` (0..3). */
+  pilar: number;
+  /** Migas, tarjetas, pie y serviceType. */
+  nombre: string;
+  /** Etiqueta `<title>`. */
+  titulo: string;
+  /** Meta description y Service.description. */
+  descripcion: string;
+  h1: string;
+  /** Párrafo bajo el H1. */
+  entrada: string;
+  /** 1–2 frases para la tarjeta del hub. */
+  resumen: string;
+  /** H3 de «Qué hacemos». */
+  partes: { nombre: string; texto: string; ancla?: string }[];
+  paraQuien: string;
+  como: string;
+  preguntas: Pregunta[];
+  /** Ids de servicios relacionados. */
+  afines: string[];
+}
+
+export interface ContenidoServicios {
+  /** false = borrador sin visto bueno: main lleva data-pendiente="texto" y --strict falla. */
+  revisado: boolean;
+  hub: { slug: string; nombre: string; titulo: string; descripcion: string; h1: string; entrada: string; preguntas: Pregunta[] };
+  rotulos: {
+    inicio: string;
+    que: string;
+    paraQuien: string;
+    como: string;
+    preguntas: string;
+    afines: string;
+    todos: string;
+    migas: string;
+  };
+  lista: Servicio[];
+}
+
 export interface Contenido {
   /** revisado = false mientras el dueño no apruebe el texto de este idioma: la compilación estricta falla. */
   meta: { titulo: string; descripcion: string; imagenSocialAlt: string; revisado: boolean };

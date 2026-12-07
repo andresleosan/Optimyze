@@ -1,0 +1,27 @@
+{
+  "id": "WEB-14",
+  "titulo": "Contrato de servicios: tipos, rutas y datos postales",
+  "estado": "hecho",
+  "responsable": "desarrollo",
+  "criterio": [
+    "Los tipos Servicio y ContenidoServicios existen y los dos idiomas los cumplen con satisfies.",
+    "rutaHub y rutaServicio devuelven rutas con barra final en inglés (/services/…) y español (/es/servicios/…).",
+    "La dirección tiene campos estructurados (calle, localidad, código postal, país) junto a la cadena existente.",
+    "Pruebas: mismos id y orden, mismo número de partes y preguntas, slugs únicos en minúsculas ASCII con guiones, afines y pilar válidos, títulos únicos, revisado en false."
+  ],
+  "depende": [],
+  "comprueba": [],
+  "recursos": [
+    "src/contenido/tipos.ts",
+    "src/contenido/index.ts",
+    "src/contenido/contenido.test.ts"
+  ],
+  "hecho": "Tipos, tabla de rutas, funciones rutaHub y rutaServicio, campos postales estructurados y 6 pruebas nuevas de contenido de servicios.",
+  "falta": "",
+  "bloqueo": "",
+  "siguiente": "",
+  "evidencia": [
+    "2026-12-07: pnpm check sin errores; pnpm exec vitest run src/contenido: 10 pruebas pasan."
+  ],
+  "actualizado": "2026-12-07"
+}
