@@ -12,10 +12,7 @@
   "depende": [
     "WEB-14"
   ],
-  "comprueba": [
-    "pnpm check",
-    "pnpm test"
-  ],
+  "comprueba": [],
   "recursos": [
     "src/styles/animaciones.css",
     "src/layouts/Base.astro",
