@@ -6,7 +6,6 @@ import * as T from './tiempo';
 
 const VIAJE_POR_PARADA = 16; // unidades de mundo que avanzan las estrellas entre dos paradas
 const DERIVA = 0.12; // avance lento en reposo
-const CLAVE_PAUSA = 'viaje-pausa';
 const ORDEN: Nivel[] = ['baja', 'media', 'alta'];
 
 interface Salto {
@@ -32,8 +31,7 @@ export function montarViaje(canvas: HTMLCanvasElement): void {
   if (!motor) return; // sin WebGL2 útil: se queda el respaldo en CSS
 
   const reducido = matchMedia('(prefers-reduced-motion: reduce)');
-  const boton = document.querySelector<HTMLButtonElement>('#pausa');
-  let pausa = leerPausa();
+  let pausa = raiz.hasAttribute('data-pausa');
   let lista: T.Encuadre[] = [];
   let nudos: number[] = [0, 1];
   let u = 0, vel = 0, estela = 0, destello = 0, luz = 1, reloj = 0, deriva = 0;
@@ -49,14 +47,6 @@ export function montarViaje(canvas: HTMLCanvasElement): void {
   const gob: T.EstadoGobernador = {};
 
   const fija = () => pausa || reducido.matches;
-
-  function leerPausa(): boolean {
-    try {
-      return localStorage.getItem(CLAVE_PAUSA) === '1';
-    } catch {
-      return false;
-    }
-  }
 
   function medir() {
     const margen = parseFloat(getComputedStyle(raiz).scrollPaddingTop) || 0;
@@ -218,18 +208,8 @@ export function montarViaje(canvas: HTMLCanvasElement): void {
     terminarSalto();
     sucio = true;
     ultimaActividad = performance.now();
-    boton?.setAttribute('aria-pressed', String(si));
-    try {
-      localStorage.setItem(CLAVE_PAUSA, si ? '1' : '0');
-    } catch {
-      /* sin almacenamiento: la pausa vale para esta visita */
-    }
   }
-  if (boton) {
-    boton.hidden = false;
-    boton.setAttribute('aria-pressed', String(pausa));
-    boton.addEventListener('click', () => pausar(boton.getAttribute('aria-pressed') !== 'true'));
-  }
+  document.addEventListener('viaje-pausa', (ev) => pausar((ev as CustomEvent<boolean>).detail));
 
   document.addEventListener('visibilitychange', () => (document.hidden ? parar() : arrancar()));
   reducido.addEventListener('change', () => {

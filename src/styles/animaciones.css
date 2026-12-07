@@ -1,0 +1,46 @@
+/* Animaciones de texto. Código propio, CSS estándar (@keyframes y animation-timeline: view()); sin dependencias.
+   El estado base es siempre el texto normal: ningún fotograma baja de opacidad 0,5 y no se parte texto.
+   Sin soporte, con movimiento reducido o en pausa (html[data-pausa]) no se aplica nada. */
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Titular que sale de hipervelocidad: una vez al cargar. */
+  html:not([data-pausa]) .inicio h1 {
+    transform-origin: left;
+    animation: sale-de-hipervelocidad 0.6s ease-out backwards;
+  }
+  @keyframes sale-de-hipervelocidad {
+    from {
+      transform: scaleX(0.92);
+      filter: blur(6px);
+      opacity: 0.6;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    /* 2. Encabezado que entra en foco y se enfría. */
+    html:not([data-pausa]) main h2 {
+      animation: entra-en-foco linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    @keyframes entra-en-foco {
+      from {
+        transform: translateX(-1rem);
+        filter: blur(3px);
+        color: var(--ambar);
+      }
+    }
+
+    /* 3. Servicios escalonados con --i (índice puesto en línea por la plantilla). */
+    html:not([data-pausa]) .entregas > li {
+      animation: entra-escalonado linear backwards;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 6%) entry calc(35% + var(--i, 0) * 6%);
+    }
+    @keyframes entra-escalonado {
+      from {
+        transform: translateX(-1.5rem);
+        opacity: 0.5;
+      }
+    }
+  }
+}

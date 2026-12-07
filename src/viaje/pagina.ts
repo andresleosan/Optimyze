@@ -1,3 +1,23 @@
+// Botón de pausa: no depende de WebGL. Alterna html[data-pausa], guarda la preferencia y avisa a la escena.
+export function enlazarPausa(): void {
+  const boton = document.querySelector<HTMLButtonElement>('#pausa');
+  if (!boton) return;
+  const raiz = document.documentElement;
+  boton.hidden = false;
+  boton.setAttribute('aria-pressed', String(raiz.hasAttribute('data-pausa')));
+  boton.addEventListener('click', () => {
+    const si = !raiz.hasAttribute('data-pausa');
+    raiz.toggleAttribute('data-pausa', si);
+    boton.setAttribute('aria-pressed', String(si));
+    try {
+      localStorage.setItem('viaje-pausa', si ? '1' : '0');
+    } catch {
+      /* sin almacenamiento: la pausa vale para esta visita */
+    }
+    document.dispatchEvent(new CustomEvent<boolean>('viaje-pausa', { detail: si }));
+  });
+}
+
 // Progreso («Servicios · 2 de 6») y enlace activo del menú. No depende de WebGL.
 export function seguirSecciones(): void {
   const secciones = [...document.querySelectorAll<HTMLElement>('main > section[id]')];

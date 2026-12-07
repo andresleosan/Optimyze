@@ -1,0 +1,34 @@
+{
+  "id": "WEB-17",
+  "titulo": "Animaciones de texto y pausa independiente de la escena",
+  "estado": "hecho",
+  "responsable": "desarrollo",
+  "criterio": [
+    "Tres animaciones en CSS (titular de inicio, encabezados y servicios escalonados) solo con movimiento permitido y sin pausa; las ligadas al scroll solo con soporte de animation-timeline.",
+    "Ningún fotograma baja de opacidad 0,5; no se parte texto ni se usa clip-path.",
+    "El botón de pausa funciona sin WebGL: alterna html[data-pausa], guarda la preferencia y avisa a la escena con el evento viaje-pausa.",
+    "control.ts no usa localStorage."
+  ],
+  "depende": [
+    "WEB-14"
+  ],
+  "comprueba": [
+    "pnpm check",
+    "pnpm test"
+  ],
+  "recursos": [
+    "src/styles/animaciones.css",
+    "src/layouts/Base.astro",
+    "src/viaje/pagina.ts",
+    "src/viaje/control.ts",
+    "src/viaje/arranque.ts"
+  ],
+  "hecho": "animaciones.css con las tres animaciones; script en línea en head que aplica la pausa guardada antes del primer pintado; pagina.ts es dueño del botón y control.ts solo lee el atributo y escucha el evento.",
+  "falta": "Los estilos --i de los servicios los pone la plantilla en una tarea posterior; recorrido en navegador.",
+  "bloqueo": "",
+  "siguiente": "",
+  "evidencia": [
+    "Técnica propia, CSS estándar (@keyframes y animation-timeline: view())."
+  ],
+  "actualizado": "2026-12-07"
+}

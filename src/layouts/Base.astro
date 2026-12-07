@@ -2,6 +2,7 @@
 import '@fontsource-variable/archivo';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import '../styles/global.css';
+import '../styles/animaciones.css';
 import { contenidos, idiomas } from '../contenido';
 import type { Idioma } from '../contenido/tipos';
 
@@ -60,6 +61,7 @@ const altImagenSocial = `${titulo}. ${contenidos[idioma].meta.imagenSocialAlt}`;
         </>
       )
     }
+    <script is:inline>try{if(localStorage.getItem('viaje-pausa')==='1')document.documentElement.dataset.pausa=''}catch{}</script>
     <slot name="head" />
   </head>
   <body>
