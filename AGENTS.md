@@ -1,6 +1,6 @@
 # Optimyze · web
 
-Web pública de Optimyze: una página bilingüe de servicios dentro de un viaje espacial dibujado en WebGL. Este archivo manda sobre las pautas generales de la carpeta superior.
+Web pública de Optimyze: la portada bilingüe, un hub de servicios y cinco páginas de servicio por idioma, todo dentro de un viaje espacial dibujado en WebGL. Este archivo manda sobre las pautas generales de la carpeta superior.
 
 ## Reglas de trabajo
 
@@ -45,7 +45,11 @@ Para publicar en producción, ejecuta ese flujo en GitHub Actions sobre `main` c
 
 - `src/contenido/`: textos por idioma (`es.ts`, `en.ts`) y datos del negocio. Añadir un pilar, una muestra o una pregunta es añadir un elemento a su lista.
 - `src/components/Pagina.astro`: la página, igual para los dos idiomas.
+- `src/contenido/servicios.en.ts` y `servicios.es.ts`: hub y páginas de servicio. Añadir un servicio es añadir un elemento a `lista` en los dos archivos: rutas, hub, pie, migas, datos estructurados y sitemap salen de ahí. `revisado: false` marca el texto como borrador (`data-pendiente="texto"`) y la compilación de producción falla hasta que el dueño lo apruebe.
+- `src/components/`: `Servicio.astro` y `Hub.astro` (páginas de `src/pages/services/` y `src/pages/es/servicios/`), `Cabecera.astro`, `Pie.astro` y `JsonLd.astro`, comunes a todas las páginas.
+- `src/styles/animaciones.css`: animaciones de texto solo con CSS. Solo con `prefers-reduced-motion: no-preference` y sin `html[data-pausa]`; las de scroll, además dentro de `@supports (animation-timeline: view())`. Ningún fotograma baja de opacidad 0,5.
 - `src/styles/global.css`: variables de diseño y estilos.
+- Pausa: el botón `#pausa` es de `src/viaje/pagina.ts` (visible siempre que haya JavaScript, aunque no haya WebGL); guarda `viaje-pausa` en `localStorage`, alterna `html[data-pausa]` y avisa a la escena con el evento `viaje-pausa`. Un script en línea del `<head>` (`Base.astro`) pone el atributo antes de pintar.
 - `src/viaje/`: la escena. `tiempo.ts` es lógica pura con pruebas, `motor.ts` dibuja en WebGL y `control.ts` la une al scroll y a los enlaces. Las paradas son los elementos con `data-parada`: el encuadre de cada una se calcula de cuántas hay.
 - Ayudas de prueba en la URL: `?software` permite la escena sin GPU y `?estela=0.9` congela un fotograma de hipervelocidad.
 

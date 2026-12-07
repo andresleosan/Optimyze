@@ -1,0 +1,31 @@
+{
+  "id": "WEB-19",
+  "titulo": "Pruebas de navegador de servicios y animaciones, y guía del repositorio",
+  "estado": "hecho",
+  "responsable": "desarrollo",
+  "criterio": [
+    "El hub y las páginas de servicio, en los dos idiomas y a 360 y 1280 px, tienen un H1 con Jersey, migas que resuelven, correo visible y conmutador de idioma a la página par, también sin JavaScript.",
+    "Con teclado se llega de la portada a un servicio y de ahí al hub.",
+    "Sin JavaScript, con movimiento reducido o con la pausa guardada el texto se ve normal y no queda ninguna animación; el botón de pausa funciona sin WebGL.",
+    "La entrada del titular nunca baja de opacidad 0,6 y no hay scroll horizontal durante la carga a 360 px.",
+    "AGENTS.md describe las páginas de servicio, cómo añadir un servicio, la marca revisado, la pausa y las animaciones."
+  ],
+  "depende": [
+    "WEB-15",
+    "WEB-17"
+  ],
+  "comprueba": [],
+  "recursos": [
+    "e2e/servicios.spec.ts",
+    "e2e/viaje.spec.ts",
+    "AGENTS.md"
+  ],
+  "hecho": "Archivo e2e/servicios.spec.ts con las comprobaciones de servicios, idioma, teclado, movimiento y pausa; AGENTS.md actualizado.",
+  "falta": "",
+  "bloqueo": "",
+  "siguiente": "",
+  "evidencia": [
+    "2026-12-07 · pnpm build && pnpm e2e: 60 passed, 0 failed, 0 flaky (360 y 1280 px, los dos idiomas)"
+  ],
+  "actualizado": "2026-12-07"
+}

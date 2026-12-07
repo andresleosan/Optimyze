@@ -64,7 +64,7 @@ test('sin WebGL la página queda con el respaldo y los enlaces saltan como ancla
     await page.locator(`nav a[href="${contacto}"]`).click();
     await expect(page).toHaveURL(new RegExp(`${contacto}$`));
     await expect(page.locator('html')).not.toHaveAttribute('data-viaje', 'vivo');
-    await expect(page.locator('#pausa')).toBeHidden();
+    await expect(page.locator('#pausa')).toBeVisible(); // la pausa es de pagina.ts: no depende de WebGL
     expect(await contenidoVisible(page)).toBe('1');
   }
 });
