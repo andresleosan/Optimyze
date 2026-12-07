@@ -1,0 +1,31 @@
+{
+  "id": "WEB-15",
+  "titulo": "Hub y páginas de servicio con migas, enlaces y datos estructurados",
+  "estado": "hecho",
+  "responsable": "desarrollo",
+  "criterio": [
+    "Existen el hub y cinco páginas de servicio por idioma, con un solo H1, canonical propio, hreflang en/es/x-default y el conmutador de idioma apuntando a la página par.",
+    "Cada página lleva un único bloque JSON-LD válido; los servicios incluyen Service y BreadcrumbList.",
+    "La portada enlaza al hub y a los cinco servicios; el pie de todas las páginas enlaza al hub y a los cinco servicios.",
+    "El texto de hub y servicios lleva data-pendiente=\"texto\" mientras no esté revisado."
+  ],
+  "depende": [
+    "WEB-14"
+  ],
+  "comprueba": [],
+  "recursos": [
+    "src/components/",
+    "src/layouts/Base.astro",
+    "src/pages/services/",
+    "src/pages/es/servicios/",
+    "src/contenido/"
+  ],
+  "hecho": "Cabecera y pie salen de Pagina.astro a componentes propios. Hub y servicios se generan de la lista de servicios de cada idioma, con migas visibles, menú propio, bloque de contacto y JSON-LD (LocalBusiness, WebSite, BreadcrumbList, Service). La portada añade listas de enlaces bajo cada pilar, enlace al hub y enlace del apoyo técnico. Open Graph en toda página con alternas.",
+  "falta": "Aprobación del texto por el dueño. Pruebas de navegador de las páginas nuevas.",
+  "bloqueo": "",
+  "siguiente": "",
+  "evidencia": [
+    "2026-12-07: pnpm check, pnpm test, pnpm build y pnpm check:release OK. 12 páginas, un H1 cada una, canonical propio, 3 hreflang, un JSON-LD válido, sitemap con las 12 URL."
+  ],
+  "actualizado": "2026-12-07"
+}

@@ -1,0 +1,63 @@
+---
+import { correoPublico, identidadPublica, idiomas, negocio, rutaHub, rutaServicio, servicios } from '../contenido';
+import type { Idioma } from '../contenido/tipos';
+
+interface Props {
+  idioma: Idioma;
+  /** Sin `servicio`: portada si `hub` es false, hub si es true. */
+  hub?: boolean;
+  servicio?: string;
+}
+const { idioma, hub = false, servicio: id } = Astro.props;
+const abs = (ruta: string) => new URL(ruta, Astro.site).href;
+const negocioId = abs('/#business');
+const area = { '@type': 'AdministrativeArea', name: 'Jersey' };
+const s = servicios[idioma];
+const inicio = { '@type': 'ListItem', position: 1, name: s.rotulos.inicio, item: abs(idiomas[idioma].ruta) };
+const nodoHub = { '@type': 'ListItem', position: 2, name: s.hub.nombre, item: abs(rutaHub(idioma)) };
+
+const grafo: object[] = [
+  {
+    '@type': 'LocalBusiness',
+    '@id': negocioId,
+    name: negocio.nombre,
+    url: abs('/'),
+    ...(correoPublico && { email: correoPublico }),
+    ...(identidadPublica && {
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: negocio.identidad.datos?.calle,
+        addressLocality: negocio.identidad.datos?.localidad,
+        postalCode: negocio.identidad.datos?.codigoPostal,
+        addressCountry: negocio.identidad.datos?.pais,
+      },
+    }),
+    areaServed: area,
+  },
+];
+if (id) {
+  const x = s.lista.find((e) => e.id === id)!;
+  const url = abs(rutaServicio(idioma, id));
+  grafo.push(
+    { '@type': 'BreadcrumbList', itemListElement: [inicio, nodoHub, { '@type': 'ListItem', position: 3, name: x.nombre }] },
+    {
+      '@type': 'Service',
+      '@id': `${url}#service`,
+      name: x.nombre,
+      serviceType: x.nombre,
+      description: x.descripcion,
+      url,
+      inLanguage: idiomas[idioma].html,
+      provider: { '@id': negocioId },
+      areaServed: area,
+    },
+  );
+} else if (hub) {
+  grafo.push({ '@type': 'BreadcrumbList', itemListElement: [inicio, nodoHub] });
+} else {
+  grafo.push({ '@type': 'WebSite', name: negocio.nombre, url: abs(idiomas[idioma].ruta), inLanguage: idiomas[idioma].html });
+}
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo }).replaceAll('<', '\\u003c');
+---
+
+<script type="application/ld+json" set:html={json} />

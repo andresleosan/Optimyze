@@ -1,0 +1,53 @@
+---
+import { contenidos, correoPublico, identidadPublica, negocio, rutaHub, rutaServicio, rutasPrivacidad, servicios } from '../contenido';
+import type { Idioma } from '../contenido/tipos';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const c = contenidos[idioma];
+const s = servicios[idioma];
+const correo = correoPublico;
+const enlaceCorreo = `mailto:${correo}?subject=${encodeURIComponent(c.contacto.asunto)}`;
+const registro = negocio.registroPrivacidad.confirmado ? negocio.registroPrivacidad.numero.trim() : '';
+const privacidadPendiente = !negocio.avisoPrivacidad.confirmado;
+// Cloudflare puede ofuscar los correos del HTML: estas marcas lo evitan, para que la dirección se pueda copiar sin JavaScript.
+const correoHtml = `<!--email_off-->${correo}<!--/email_off-->`;
+---
+
+<footer class="pie">
+  <div>
+    <p>{negocio.nombre} · Jersey</p>
+    {
+      identidadPublica
+        ? <p>{[identidadPublica.nombreLegal, identidadPublica.forma[idioma], identidadPublica.direccion, identidadPublica.numeroRegistro].filter(Boolean).join(' · ')}</p>
+        : <p data-pendiente="identidad">{c.ui.identidadPendiente}</p>
+    }
+    {registro ? <p>{c.ui.etiquetaRegistro} · {registro}</p> : <p data-pendiente="registro">{c.ui.registroPendiente}</p>}
+  </div>
+  <div>
+    <ul class="servicios-pie">
+      <li><a href={rutaHub(idioma)}>{s.hub.nombre}</a></li>
+      {s.lista.map((x) => <li><a href={rutaServicio(idioma, x.id)}>{x.nombre}</a></li>)}
+    </ul>
+  </div>
+  <div>
+    {correo && <p><a href={enlaceCorreo} set:html={correoHtml} /></p>}
+    <p><a href={rutasPrivacidad[idioma]}>{c.aviso.titulo}</a></p>
+    {privacidadPendiente && <p data-pendiente="privacidad">{c.aviso.borrador}</p>}
+    {
+      negocio.perfiles.confirmado
+        ? negocio.perfiles.enlaces.map((perfil) => <p><a href={perfil.url}>{perfil.nombre}</a></p>)
+        : <p data-pendiente="perfiles">{c.ui.perfilesPendientes}</p>
+    }
+  </div>
+</footer>
+
+<style>
+  .servicios-pie {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>

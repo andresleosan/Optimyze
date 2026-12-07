@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import { contenidos, correoPublico, identidadPublica, idiomas, negocio, rutasPrivacidad, secciones } from '../contenido';
+import Cabecera from './Cabecera.astro';
+import JsonLd from './JsonLd.astro';
+import Pie from './Pie.astro';
+import { contenidos, correoPublico, idiomas, rutaHub, rutaServicio, rutasPrivacidad, secciones, servicios } from '../contenido';
 import type { Idioma } from '../contenido/tipos';
 
 interface Props {
@@ -18,43 +21,27 @@ const lista = secciones(c);
 const hayTrabajo = lista.includes(c.trabajo);
 const correo = correoPublico;
 const enlaceCorreo = `mailto:${correo}?subject=${encodeURIComponent(c.contacto.asunto)}`;
-const registro = negocio.registroPrivacidad.confirmado ? negocio.registroPrivacidad.numero.trim() : '';
-const privacidadPendiente = !negocio.avisoPrivacidad.confirmado;
+const s = servicios[idioma];
+const web = s.lista.find((x) => x.id === 'web')!;
+const apoyo = web.partes.find((p) => p.ancla)!;
+const enlacesPilar = (i: number) => s.lista.filter((x) => x.pilar === i);
 // Cloudflare puede ofuscar los correos del HTML: estas marcas lo evitan, para que la dirección se pueda copiar sin JavaScript.
 const correoHtml = `<!--email_off-->${correo}<!--/email_off-->`;
-const organizacion = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: negocio.nombre,
-  url: new URL('/', Astro.site).href,
-});
 ---
 
 <Base idioma={idioma} titulo={c.meta.titulo} descripcion={c.meta.descripcion}>
-  {idioma === 'en' && <script slot="head" type="application/ld+json" set:html={organizacion} />}
+  <JsonLd slot="head" idioma={idioma} />
 
   <a class="saltar" href="#contenido-principal" data-directo>{c.ui.saltar}</a>
 
-  <header class="cabecera">
-    <a class="marca" href={`#${c.inicio.ancla}`} aria-label={c.ui.marcaVolver}>{negocio.nombre}</a>
-    <span id="progreso" data-de={c.ui.de}>{c.inicio.menu} · 1 {c.ui.de} {lista.length}</span>
-    <nav aria-label={c.ui.secciones}>
-      <ul>
-        {
-          lista.slice(1, -1).map((s) => (
-            <li>
-              <a href={`#${s.ancla}`}>{s.menu}</a>
-            </li>
-          ))
-        }
-      </ul>
-      <a class="nav-contacto" href={`#${c.contacto.ancla}`}>{c.contacto.menu}</a>
-    </nav>
-    <div class="controles">
-      <a class="control" id="idioma" href={otro.ruta} lang={otro.html} hreflang={otro.hreflang}>{c.ui.otroIdioma}</a>
-      <button class="control" id="pausa" type="button" aria-pressed="false" hidden>{c.ui.pausar}</button>
-    </div>
-  </header>
+  <Cabecera
+    idioma={idioma}
+    marca={`#${c.inicio.ancla}`}
+    progreso={`${c.inicio.menu} · 1 ${c.ui.de} ${lista.length}`}
+    enlaces={lista.slice(1, -1).map((s) => ({ href: `#${s.ancla}`, texto: s.menu }))}
+    contacto={`#${c.contacto.ancla}`}
+    idiomaHref={otro.ruta}
+  />
 
   <main id="contenido-principal" data-pendiente={c.meta.revisado ? undefined : 'texto'}>
     <section id={c.inicio.ancla} data-nombre={c.inicio.menu} class="parada inicio" data-parada>
@@ -82,6 +69,7 @@ const organizacion = JSON.stringify({
             }
             <li><a href={`#${c.servicios.conexion.ancla}`}>{c.servicios.conexion.titulo}</a></li>
           </ol>
+          <p><a href={rutaHub(idioma)}>{s.rotulos.todos}</a></p>
         </div>
       </div>
       {
@@ -93,6 +81,9 @@ const organizacion = JSON.stringify({
               </p>
               <h3>{p.pregunta}</h3>
               <p set:html={p.ayuda} />
+              <ul class="entregas">
+                {enlacesPilar(i).map((x, n) => <li style={`--i:${n}`}><a href={rutaServicio(idioma, x.id)}>{x.nombre}</a></li>)}
+              </ul>
             </div>
           </article>
         ))
@@ -109,6 +100,7 @@ const organizacion = JSON.stringify({
           <p class="rotulo">{c.servicios.apoyo.rotulo}</p>
           <h3>{c.servicios.apoyo.titulo}</h3>
           <p>{c.servicios.apoyo.texto}</p>
+          <p><a href={`${rutaServicio(idioma, web.id)}#${apoyo.ancla}`}>{apoyo.nombre}</a></p>
         </div>
       </div>
     </section>
@@ -174,25 +166,20 @@ const organizacion = JSON.stringify({
     </section>
   </main>
 
-  <footer class="pie">
-    <div>
-      <p>{negocio.nombre} · Jersey</p>
-      {
-        identidadPublica
-          ? <p>{[identidadPublica.nombreLegal, identidadPublica.forma[idioma], identidadPublica.direccion, identidadPublica.numeroRegistro].filter(Boolean).join(' · ')}</p>
-          : <p data-pendiente="identidad">{c.ui.identidadPendiente}</p>
-      }
-      {registro ? <p>{c.ui.etiquetaRegistro} · {registro}</p> : <p data-pendiente="registro">{c.ui.registroPendiente}</p>}
-    </div>
-    <div>
-      {correo && <p><a href={enlaceCorreo} set:html={correoHtml} /></p>}
-      <p><a href={rutasPrivacidad[idioma]}>{c.aviso.titulo}</a></p>
-      {privacidadPendiente && <p data-pendiente="privacidad">{c.aviso.borrador}</p>}
-      {
-        negocio.perfiles.confirmado
-          ? negocio.perfiles.enlaces.map((perfil) => <p><a href={perfil.url}>{perfil.nombre}</a></p>)
-          : <p data-pendiente="perfiles">{c.ui.perfilesPendientes}</p>
-      }
-    </div>
-  </footer>
+  <Pie idioma={idioma} />
 </Base>
+
+<style>
+  .entregas {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .entregas a {
+    display: inline-block;
+    padding: 0.25rem 0;
+    text-underline-offset: 0.25em;
+  }
+</style>

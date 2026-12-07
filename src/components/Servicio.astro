@@ -1,0 +1,159 @@
+---
+import Base from '../layouts/Base.astro';
+import Cabecera from './Cabecera.astro';
+import JsonLd from './JsonLd.astro';
+import Pie from './Pie.astro';
+import { contenidos, correoPublico, idiomas, rutaHub, rutaServicio, rutasPrivacidad, servicios } from '../contenido';
+import type { Idioma } from '../contenido/tipos';
+
+interface Props {
+  idioma: Idioma;
+  /** Id del servicio (igual en los dos idiomas). */
+  id: string;
+}
+const { idioma, id } = Astro.props;
+const c = contenidos[idioma];
+const s = servicios[idioma];
+const r = s.rotulos;
+const x = s.lista.find((e) => e.id === id)!;
+const otro = idioma === 'en' ? 'es' : 'en';
+const alternas = { en: rutaServicio('en', id), es: rutaServicio('es', id) };
+const es = idioma === 'es';
+const ids = es
+  ? { inicio: 'inicio', que: 'que-hacemos', como: 'como-trabajamos', preguntas: 'preguntas' }
+  : { inicio: 'start', que: 'what-we-do', como: 'how-we-work', preguntas: 'questions' };
+const correo = correoPublico;
+const enlaceCorreo = `mailto:${correo}?subject=${encodeURIComponent(c.contacto.asunto)}`;
+const correoHtml = `<!--email_off-->${correo}<!--/email_off-->`;
+const afines = x.afines.map((a) => s.lista.find((e) => e.id === a)!);
+---
+
+<Base idioma={idioma} titulo={x.titulo} descripcion={x.descripcion} alternas={alternas}>
+  <JsonLd slot="head" idioma={idioma} servicio={id} />
+
+  <a class="saltar" href="#contenido-principal" data-directo>{c.ui.saltar}</a>
+
+  <Cabecera
+    idioma={idioma}
+    marca={idiomas[idioma].ruta}
+    progreso={`${r.inicio} · 1 ${c.ui.de} 5`}
+    enlaces={[
+      { href: rutaHub(idioma), texto: s.hub.nombre },
+      { href: `#${ids.que}`, texto: r.que },
+      { href: `#${ids.como}`, texto: r.como },
+      { href: `#${ids.preguntas}`, texto: r.preguntas },
+    ]}
+    contacto={`#${c.contacto.ancla}`}
+    idiomaHref={rutaServicio(otro, id)}
+  />
+
+  <main id="contenido-principal" data-pendiente={s.revisado ? undefined : 'texto'}>
+    <section id={ids.inicio} data-nombre={r.inicio} class="parada inicio" data-parada>
+      <div class="bloque">
+        <nav aria-label={r.migas} class="migas">
+          <ol>
+            <li><a href={idiomas[idioma].ruta}>{r.inicio}</a></li>
+            <li><a href={rutaHub(idioma)}>{s.hub.nombre}</a></li>
+            <li aria-current="page">{x.nombre}</li>
+          </ol>
+        </nav>
+        <h1>{x.h1}</h1>
+        <p>{x.entrada}</p>
+        <div class="acciones">
+          {correo && <a class="boton principal" href={enlaceCorreo}>{c.contacto.accion}</a>}
+          <a class="boton" href={rutaHub(idioma)}>{r.todos}</a>
+        </div>
+      </div>
+    </section>
+
+    <section id={ids.que} data-nombre={r.que} class="tramo" data-parada>
+      <div class="bloque">
+        <h2>{r.que}</h2>
+        {
+          x.partes.map((p) => (
+            <>
+              <h3 id={p.ancla}>{p.nombre}</h3>
+              <p>{p.texto}</p>
+            </>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id={ids.como} data-nombre={r.como} class="tramo" data-parada>
+      <div class="bloque">
+        <h2>{r.paraQuien}</h2>
+        <p>{x.paraQuien}</p>
+        <h2>{r.como}</h2>
+        <p>{x.como}</p>
+      </div>
+    </section>
+
+    <section id={ids.preguntas} data-nombre={r.preguntas} class="tramo preguntas" data-parada>
+      <div class="bloque">
+        <h2>{r.preguntas}</h2>
+        <dl>
+          {
+            x.preguntas.map((q) => (
+              <>
+                <dt>{q.pregunta}</dt>
+                <dd>{q.respuesta}</dd>
+              </>
+            ))
+          }
+        </dl>
+        <h2>{r.afines}</h2>
+        <ul class="entregas">
+          {afines.map((a, n) => <li style={`--i:${n}`}><a href={rutaServicio(idioma, a.id)}>{a.nombre}</a></li>)}
+          <li style={`--i:${afines.length}`}><a href={rutaHub(idioma)}>{r.todos}</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id={c.contacto.ancla} data-nombre={c.contacto.menu} class="parada contacto" data-parada>
+      <div class="bloque">
+        <h2>{c.contacto.titulo}</h2>
+        <p>{c.contacto.texto}</p>
+        {correo ? <p class="correo" set:html={correoHtml} /> : <p class="nota" data-pendiente="correo">{c.ui.correoPendiente}</p>}
+        <div class="acciones">
+          {correo && <a class="boton principal" href={enlaceCorreo}>{c.contacto.accion}</a>}
+          <a class="boton" href={rutasPrivacidad[idioma]}>{c.aviso.titulo}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Pie idioma={idioma} />
+</Base>
+
+<style>
+  .migas ol,
+  .entregas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .migas ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.9375rem;
+  }
+  .migas li + li::before {
+    content: '›';
+    margin-right: 0.5rem;
+  }
+  .entregas {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .entregas a {
+    display: inline-block;
+    padding: 0.25rem 0;
+    text-underline-offset: 0.25em;
+  }
+  h3 {
+    margin-top: 1.5rem;
+  }
+</style>

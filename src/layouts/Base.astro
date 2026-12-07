@@ -14,7 +14,6 @@ interface Props {
   alternas?: Record<Idioma, string> | false;
 }
 const { idioma, titulo, descripcion, alternas = { en: idiomas.en.ruta, es: idiomas.es.ruta } } = Astro.props;
-const portada = alternas && alternas[idioma] === idiomas[idioma].ruta;
 const url = (ruta: string, sitio = Astro.site) => new URL(ruta, sitio).href;
 const sitioSocial = import.meta.env.PUBLIC_URL_VISTA_PREVIA
   || (Astro.site?.hostname === 'example.com' ? 'https://preview.optimyzejersey.pages.dev' : Astro.site);
@@ -42,12 +41,12 @@ const altImagenSocial = `${titulo}. ${contenidos[idioma].meta.imagenSocialAlt}`;
       )
     }
     {
-      portada && (
+      alternas && (
         <>
           <meta property="og:type" content="website" />
           <meta property="og:title" content={titulo} />
           <meta property="og:description" content={descripcion} />
-          <meta property="og:url" content={url(idiomas[idioma].ruta, sitioSocial)} />
+          <meta property="og:url" content={url(alternas[idioma], sitioSocial)} />
           <meta property="og:image" content={imagenSocial} />
           <meta property="og:image:type" content="image/jpeg" />
           <meta property="og:image:width" content="1200" />

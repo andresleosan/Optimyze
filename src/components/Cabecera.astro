@@ -1,0 +1,40 @@
+---
+import { contenidos, idiomas, negocio } from '../contenido';
+import type { Idioma } from '../contenido/tipos';
+
+interface Props {
+  idioma: Idioma;
+  /** Destino de la marca: ancla de Inicio en portada, portada del idioma en el resto. */
+  marca: string;
+  /** Texto inicial de #progreso: lo reescribe pagina.ts al desplazarse. */
+  progreso: string;
+  enlaces: { href: string; texto: string }[];
+  contacto: string;
+  /** Página par en el otro idioma. */
+  idiomaHref: string;
+}
+const { idioma, marca, progreso, enlaces, contacto, idiomaHref } = Astro.props;
+const c = contenidos[idioma];
+const otro = idiomas[idioma === 'en' ? 'es' : 'en'];
+---
+
+<header class="cabecera">
+  <a class="marca" href={marca} aria-label={c.ui.marcaVolver}>{negocio.nombre}</a>
+  <span id="progreso" data-de={c.ui.de}>{progreso}</span>
+  <nav aria-label={c.ui.secciones}>
+    <ul>
+      {
+        enlaces.map((e) => (
+          <li>
+            <a href={e.href}>{e.texto}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="nav-contacto" href={contacto}>{c.contacto.menu}</a>
+  </nav>
+  <div class="controles">
+    <a class="control" id="idioma" href={idiomaHref} lang={otro.html} hreflang={otro.hreflang}>{c.ui.otroIdioma}</a>
+    <button class="control" id="pausa" type="button" aria-pressed="false" hidden>{c.ui.pausar}</button>
+  </div>
+</header>

@@ -1,0 +1,11 @@
+---
+import Servicio from '../../components/Servicio.astro';
+import { servicios } from '../../contenido';
+
+export function getStaticPaths() {
+  return servicios.en.lista.map((s) => ({ params: { servicio: s.slug }, props: { id: s.id } }));
+}
+const { id } = Astro.props;
+---
+
+<Servicio idioma="en" id={id} />
