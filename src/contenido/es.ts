@@ -171,7 +171,7 @@ export const es = {
       {
         titulo: 'Cuando envías una consulta',
         parrafos: [
-          'Enviar una consulta es voluntario. Si nos escribes, tu proveedor de correo envía el mensaje. Usamos tu dirección y los datos que incluyas para responderte. Para poder contestarte necesitamos una dirección de respuesta válida. Incluye solo los detalles necesarios para entender tu consulta.',
+          'Enviar una consulta es voluntario. Si nos escribes, tu proveedor de correo envía el mensaje. Nuestro proveedor de correo es Google. Usamos tu dirección y los datos que incluyas para responderte. Para poder contestarte necesitamos una dirección de respuesta válida. Incluye solo los detalles necesarios para entender tu consulta.',
           'La base jurídica para atender consultas está pendiente de confirmar. Entre las posibles bases por revisar están las gestiones previas a un contrato que solicites y el interés legítimo en responder consultas generales.',
         ],
       },
@@ -184,7 +184,7 @@ export const es = {
       {
         titulo: 'Quién recibe los datos y cuánto tiempo se guardan',
         parrafos: [
-          'Cloudflare presta el servicio de alojamiento. Quedan por confirmar el proveedor de correo, otros destinatarios, las posibles transferencias fuera de Jersey, sus garantías y cómo pedir más detalles. También quedan por confirmar los plazos o criterios de conservación de los mensajes y los registros que se generen.',
+          'Cloudflare presta el servicio de alojamiento. Nuestro proveedor de correo es Google. Quedan por confirmar otros destinatarios, las posibles transferencias fuera de Jersey, sus garantías y cómo pedir más detalles. Conservamos durante 3 meses las consultas que no llegan a convertirse en un encargo. Quedan por confirmar los plazos o criterios de conservación de los registros que se generen.',
         ],
       },
       {
@@ -213,5 +213,6 @@ export const es = {
     titulo: '¿Quieres hablar de tu negocio?',
     texto: 'Escríbenos. Puedes empezar con una idea, una duda o un ejemplo de algo que te gustaría mejorar.',
     accion: 'Escríbenos por correo',
+    asunto: 'Consulta General',
   },
 } satisfies Contenido;

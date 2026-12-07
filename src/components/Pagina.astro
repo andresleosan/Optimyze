@@ -17,6 +17,7 @@ const otra = (clave: 'servicios' | 'trabajo' | 'equipo' | 'preguntas' | 'contact
 const lista = secciones(c);
 const hayTrabajo = lista.includes(c.trabajo);
 const correo = correoPublico;
+const enlaceCorreo = `mailto:${correo}?subject=${encodeURIComponent(c.contacto.asunto)}`;
 const registro = negocio.registroPrivacidad.confirmado ? negocio.registroPrivacidad.numero.trim() : '';
 const privacidadPendiente = !negocio.avisoPrivacidad.confirmado;
 // Cloudflare puede ofuscar los correos del HTML: estas marcas lo evitan, para que la dirección se pueda copiar sin JavaScript.
@@ -166,7 +167,7 @@ const organizacion = JSON.stringify({
         <p>{c.contacto.texto}</p>
         {correo ? <p class="correo" set:html={correoHtml} /> : <p class="nota" data-pendiente="correo">{c.ui.correoPendiente}</p>}
         <div class="acciones">
-          {correo && <a class="boton principal" href={`mailto:${correo}`}>{c.contacto.accion}</a>}
+          {correo && <a class="boton principal" href={enlaceCorreo}>{c.contacto.accion}</a>}
           <a class="boton" href={rutasPrivacidad[idioma]}>{c.aviso.titulo}</a>
         </div>
       </div>
@@ -178,13 +179,13 @@ const organizacion = JSON.stringify({
       <p>{negocio.nombre} · Jersey</p>
       {
         identidadPublica
-          ? <p>{[identidadPublica.nombreLegal, identidadPublica.forma, identidadPublica.direccion, identidadPublica.numeroRegistro].filter(Boolean).join(' · ')}</p>
+          ? <p>{[identidadPublica.nombreLegal, identidadPublica.forma[idioma], identidadPublica.direccion, identidadPublica.numeroRegistro].filter(Boolean).join(' · ')}</p>
           : <p data-pendiente="identidad">{c.ui.identidadPendiente}</p>
       }
       {registro ? <p>{c.ui.etiquetaRegistro} · {registro}</p> : <p data-pendiente="registro">{c.ui.registroPendiente}</p>}
     </div>
     <div>
-      {correo && <p><a href={`mailto:${correo}`} set:html={correoHtml} /></p>}
+      {correo && <p><a href={enlaceCorreo} set:html={correoHtml} /></p>}
       <p><a href={rutasPrivacidad[idioma]}>{c.aviso.titulo}</a></p>
       {privacidadPendiente && <p data-pendiente="privacidad">{c.aviso.borrador}</p>}
       {

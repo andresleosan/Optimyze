@@ -88,5 +88,7 @@ export interface Contenido {
     titulo: string;
     texto: string;
     accion: string;
+    /** Asunto prellenado de los enlaces mailto. */
+    asunto: string;
   };
 }

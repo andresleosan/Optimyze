@@ -14,7 +14,7 @@ export const rutasPrivacidad = { en: '/privacy/', es: '/es/privacidad/' };
 
 interface Identidad {
   nombreLegal: string;
-  forma: string;
+  forma: Record<Idioma, string>;
   direccion: string;
   numeroRegistro?: string;
 }
@@ -30,16 +30,23 @@ interface Perfil {
  */
 export const negocio = {
   nombre: 'Optimyze',
-  correo: { direccion: '', confirmado: false },
-  identidad: { datos: null as Identidad | null, confirmado: false },
-  registroPrivacidad: { numero: '', confirmado: false },
+  correo: { direccion: 'optimyze.je@gmail.com', confirmado: true },
+  identidad: {
+    datos: {
+      nombreLegal: 'Optimyze',
+      forma: { en: 'Sole trader', es: 'Autónomo' },
+      direccion: '42 Bath Street, St Helier, JE2 4ST, Jersey',
+    } as Identidad | null,
+    confirmado: true,
+  },
+  registroPrivacidad: { numero: '104243', confirmado: true },
   avisoPrivacidad: { confirmado: false },
   perfiles: { enlaces: [] as Perfil[], confirmado: false },
 };
 
 const datosIdentidad = negocio.identidad.datos;
 export const identidadPublica = negocio.identidad.confirmado
-  && datosIdentidad?.nombreLegal.trim() && datosIdentidad.forma.trim() && datosIdentidad.direccion.trim()
+  && datosIdentidad?.nombreLegal.trim() && datosIdentidad.forma.en.trim() && datosIdentidad.forma.es.trim() && datosIdentidad.direccion.trim()
   ? datosIdentidad : null;
 export const correoPublico = negocio.correo.confirmado ? negocio.correo.direccion.trim() : '';
 

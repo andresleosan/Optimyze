@@ -4,8 +4,9 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   // Dominio de producción: de aquí salen canonical, hreflang y sitemap. Se cambia en este único sitio.
-  // Mientras sea example.com, `pnpm check:release --strict` falla y no se puede publicar en producción.
-  site: 'https://example.com',
+  // Si vuelve a ser example.com, `pnpm check:release --strict` falla. Las vistas previas (PUBLIC_URL_VISTA_PREVIA)
+  // siguen usando su propia URL para la imagen social.
+  site: 'https://optimyze.pro',
   trailingSlash: 'always',
   // Astro 7 quita por defecto los espacios entre elementos en líneas distintas; true = reglas de HTML.
   compressHTML: true,

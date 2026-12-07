@@ -171,7 +171,7 @@ export const en = {
       {
         titulo: 'Sending an enquiry',
         parrafos: [
-          'Sending an enquiry is voluntary. If you email us, your provider sends your message. We use the address and the information you include to answer your enquiry. We need a valid return address to reply. Include only the details needed to understand your request.',
+          'Sending an enquiry is voluntary. If you email us, your provider sends your message. Our email provider is Google. We use the address and the information you include to answer your enquiry. We need a valid return address to reply. Include only the details needed to understand your request.',
           'The lawful basis for handling enquiries is pending confirmation. Possible bases for review include steps you request before entering a contract and a legitimate interest in answering general enquiries.',
         ],
       },
@@ -184,7 +184,7 @@ export const en = {
       {
         titulo: 'Who receives data and how long it is kept',
         parrafos: [
-          'Cloudflare provides the hosting. The email provider and any other recipients are pending confirmation, together with any transfers outside Jersey, the protection in place and how to ask for more detail. The retention periods or criteria for enquiry messages and any logs are also pending confirmation.',
+          'Cloudflare provides the hosting. Our email provider is Google. Any other recipients are pending confirmation, together with any transfers outside Jersey, the protection in place and how to ask for more detail. We keep enquiries that do not become an engagement for 3 months. The retention periods or criteria for any logs are pending confirmation.',
         ],
       },
       {
@@ -213,5 +213,6 @@ export const en = {
     titulo: 'Would you like to talk about your business?',
     texto: 'Write to us. You can start with an idea, a question or an example of something you would like to improve.',
     accion: 'Email us',
+    asunto: 'General Enquiry',
   },
 } satisfies Contenido;

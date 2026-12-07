@@ -4,7 +4,7 @@ import { contenidos, correoPublico, identidadPublica, idiomas, negocio, rutasPri
 import type { Idioma } from '../contenido/tipos';
 
 const { idioma } = Astro.props as { idioma: Idioma };
-const { aviso, ui } = contenidos[idioma];
+const { aviso, ui, contacto } = contenidos[idioma];
 const otro = idioma === 'en' ? 'es' : 'en';
 const pendiente = !negocio.avisoPrivacidad.confirmado;
 const fecha = '2026-11-20';
@@ -29,7 +29,7 @@ const fechaLocal = new Intl.DateTimeFormat(idiomas[idioma].html, { dateStyle: 'l
           <p>{negocio.nombre} · Jersey</p>
           {identidadPublica && <p>{identidadPublica.nombreLegal} · {identidadPublica.direccion}</p>}
           {pendiente && <p>{aviso.representantePendiente}</p>}
-          {correoPublico ? <p><a href={`mailto:${correoPublico}`}>{correoPublico}</a></p> : <p>{aviso.correoPendiente}</p>}
+          {correoPublico ? <p><a href={`mailto:${correoPublico}?subject=${encodeURIComponent(contacto.asunto)}`}>{correoPublico}</a></p> : <p>{aviso.correoPendiente}</p>}
         </section>
 
         {aviso.secciones.map(({ titulo, parrafos }) => (
