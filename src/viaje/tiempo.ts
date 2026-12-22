@@ -25,16 +25,19 @@ const FOV = 0.6;
  * Encuadres de n paradas, de la primera (lejos) a la última (llegada). Se calculan del número de paradas:
  * añadir o quitar una sección no obliga a tocar nada aquí.
  * Horizontal: el agujero queda a la derecha del texto y deriva al centro al llegar.
- * Vertical: centrado, en la franja superior, y baja al centro al llegar.
+ * Vertical: centrado, en la franja superior.
+ * En los dos baja a medida que crece, para dejar libre la franja de arriba, donde va el letrero de cada parada.
+ * La última (llegada) no lleva letrero: el agujero se centra y envuelve el texto.
  */
 export function encuadres(n: number, aspecto: number): Encuadre[] {
   const vertical = aspecto < 1;
   return Array.from({ length: n }, (_, i) => {
     const t = n > 1 ? i / (n - 1) : 0;
+    const baja = t < 1 ? t * t * t : 0;
     return {
       dist: DIST_INICIO * Math.pow(DIST_LLEGADA / DIST_INICIO, t), // geométrica: el tamaño aparente crece de forma uniforme
-      cx: vertical ? 0 : 0.46 * aspecto * (1 - t * t * t),
-      cy: vertical ? 0.5 * Math.pow(1 - t, 1.5) : mix(0.1, -0.1, t),
+      cx: vertical ? 0 : 0.46 * aspecto * (1 - Math.pow(t, 6)),
+      cy: vertical ? 0.42 * Math.pow(1 - t, 1.5) - 0.55 * baja : mix(0.2, -0.1, t) - 0.6 * baja,
       incl: mix(0.16, 0.075, t),
       roll: mix(-0.18, 0, t),
       exposure: mix(1, 0.7, t),

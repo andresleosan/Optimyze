@@ -1,0 +1,36 @@
+{
+  "id": "WEB-20",
+  "titulo": "Letreros dentro de la escena y una sola letra en varios pesos",
+  "estado": "hecho",
+  "responsable": "desarrollo",
+  "criterio": [
+    "El título de cada parada es texto HTML y queda entre las estrellas y el agujero negro: el disco y la sombra lo tapan.",
+    "Al bajar, el letrero nace en el punto de fuga, está quieto y entero en su parada y se va al pasar a la siguiente.",
+    "Toda la web usa Archivo; la jerarquía sale del tamaño, el peso y la anchura.",
+    "Ningún texto nuevo: las palabras realzadas salen del propio título.",
+    "Con movimiento reducido, en pausa, sin JavaScript o sin WebGL los letreros se leen quietos.",
+    "Con un scroll muy rápido los letreros se apagan y la escena no supera el límite de destellos de WCAG 2.3.1."
+  ],
+  "depende": [
+    "WEB-17"
+  ],
+  "comprueba": [],
+  "recursos": [
+    "src/styles/global.css",
+    "src/styles/animaciones.css",
+    "src/viaje/motor.ts",
+    "src/viaje/tiempo.ts",
+    "e2e/letreros.spec.ts",
+    "src/viaje/pagina.ts"
+  ],
+  "hecho": "Lienzo con transparencia exacta y títulos HTML detrás de él, animados con el scroll desde el punto de fuga de cada parada. Archivo variable como única letra, precargada. Realces tomados del propio título. Los letreros se apagan al bajar muy deprisa.",
+  "falta": "",
+  "bloqueo": "",
+  "siguiente": "",
+  "evidencia": [
+    "2026-12-22 · pnpm check, pnpm test (30), pnpm build y pnpm check:release correctos",
+    "2026-12-22 · 66 pruebas de navegador pasadas a 360 y 1280 px, en tandas separadas. Las de WebGL de escritorio rozan el límite de tiempo en una máquina sin GPU: salto atrás y arranque de un servicio necesitaron repetirse, y la versión anterior tarda lo mismo.",
+    "2026-12-22 · Área con más de tres destellos por segundo, letreros incluidos: 2,44 % como máximo (límite 25 %). Antes de apagarlos al bajar deprisa, el barrido de un segundo a 1280 px daba 83 %."
+  ],
+  "actualizado": "2026-12-22"
+}

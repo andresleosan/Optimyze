@@ -33,6 +33,7 @@ export const en = {
     titular: 'Marketing that helps your customers find you, understand what you offer and get in touch.',
     texto:
       'At Optimyze we create content, design websites and plan campaigns for businesses in Jersey. We can help with something as specific as photographing a service, or work with you from the first Google search through to the booking.',
+    realce: ['find you', 'understand', 'get in touch'],
     accionPrincipal: 'See our services',
     accionContacto: 'Contact',
   },
@@ -40,10 +41,12 @@ export const en = {
     ancla: 'services',
     menu: 'Services',
     titulo: "Four pillars that make your company's marketing work",
+    realce: ['Four pillars'],
     pilares: [
       {
         ancla: 'brand',
         nombre: 'Brand and offer',
+        realce: ['Brand'],
         pregunta: 'Is it clear why people should choose you?',
         ayuda:
           'We define who you are talking to, what makes your service valuable and how to explain it. We design visual identity, write copy for the website and adverts, and prepare brochures and sales materials.',
@@ -51,6 +54,7 @@ export const en = {
       {
         ancla: 'visibility',
         nombre: 'Visibility and lead generation',
+        realce: ['Visibility'],
         pregunta: 'Can the people who need what you do find you?',
         ayuda:
           'We work on search engine optimisation (<strong>SEO</strong>), local SEO and your Google Business Profile. We plan and manage <strong>social media</strong>, posting calendars and paid campaigns on Google and on networks such as Instagram or Facebook. We choose the channels to suit the audience and the budget.',
@@ -58,6 +62,7 @@ export const en = {
       {
         ancla: 'content',
         nombre: 'Content and trust',
+        realce: ['Content'],
         pregunta: 'Can someone see the quality of your work before they buy from you?',
         ayuda:
           'We create and edit commercial <strong>photography</strong>, <strong>video</strong>, reels and pieces for adverts. We prepare the script, tell the story and adapt the material to the website, social media or the campaign. A photo can show the finish of a job, and a video can explain a decision customers often ask about.',
@@ -65,6 +70,7 @@ export const en = {
       {
         ancla: 'conversion',
         nombre: 'Conversion and loyalty',
+        realce: ['Conversion'],
         pregunta: 'When someone is interested, is it easy for them to enquire, buy and come back?',
         ayuda:
           'We design websites and campaign pages with one clear action. We review the path to the call, the booking or the purchase. We can set up sales follow-up and email campaigns for customers who want to receive them. We agree which result to measure and use that information to adjust the next campaign.',
@@ -88,6 +94,7 @@ export const en = {
     ancla: 'work',
     menu: 'Our work',
     titulo: 'Our work',
+    realce: ['work'],
     muestras: [
       {
         titulo: 'Property photography and design',
@@ -111,6 +118,7 @@ export const en = {
     ancla: 'about',
     menu: 'About us',
     titulo: 'About us',
+    realce: ['us'],
     texto:
       'We are Optimyze, a team in Jersey bringing together marketing, design and audiovisual production. We work with software specialists when a project needs a website, an integration or a tool of its own. We start by understanding what you want to achieve and what materials you already have. Then we propose what to produce, where to use it and how to judge the result.',
   },
@@ -118,6 +126,7 @@ export const en = {
     ancla: 'faq',
     menu: 'FAQs',
     titulo: 'Frequently asked questions',
+    realce: ['questions'],
     lista: [
       {
         pregunta: 'Which services can I buy separately?',
@@ -211,6 +220,7 @@ export const en = {
     ancla: 'contact',
     menu: 'Contact',
     titulo: 'Would you like to talk about your business?',
+    realce: ['your business'],
     texto: 'Write to us. You can start with an idea, a question or an example of something you would like to improve.',
     accion: 'Email us',
     asunto: 'General Enquiry',

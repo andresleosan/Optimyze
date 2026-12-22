@@ -11,6 +11,7 @@ export const servicios = {
     descripcion:
       'Brand and offer, SEO, social media and adverts, photography and video, and web design for businesses in Jersey. See what we do and how we work.',
     h1: 'Marketing services for businesses in Jersey',
+    realce: ['services'],
     entrada:
       'Optimyze is a team in Jersey bringing together marketing, design and audiovisual production. These are the services we offer. You can start with just one, and we choose the channels to suit the audience and the budget.',
     preguntas: [
@@ -51,6 +52,7 @@ export const servicios = {
       descripcion:
         'We define who you are talking to and what makes your service valuable, with visual identity, copy and brochures for your business in Jersey.',
       h1: 'Branding for businesses in Jersey',
+      realce: ['Branding'],
       entrada:
         'This service answers a simple question: is it clear why people should choose you? We help businesses in Jersey explain clearly what they offer and what makes their service valuable.',
       resumen:
@@ -104,6 +106,7 @@ export const servicios = {
       descripcion:
         'SEO, local SEO and your Google Business Profile, so that people who need what you do in Jersey can find you. Tell us what you want to improve.',
       h1: 'SEO for businesses in Jersey',
+      realce: ['SEO'],
       entrada:
         'Visibility means the people who need what you do can find you. We work on search engine optimisation for businesses in Jersey and choose what to strengthen to suit the audience and the budget.',
       resumen:
@@ -157,6 +160,7 @@ export const servicios = {
       descripcion:
         'Social media management, posting calendars and paid campaigns on Google, Instagram and Facebook for businesses in Jersey.',
       h1: 'Social media management and advertising in Jersey',
+      realce: ['Social media'],
       entrada:
         'We plan and manage social media for businesses in Jersey, along with paid campaigns on Google and on social networks. We choose the channels to suit the audience and the budget.',
       resumen:
@@ -210,6 +214,7 @@ export const servicios = {
       descripcion:
         'Commercial photography, video, reels and pieces for adverts, with a script, for businesses in Jersey. Show the quality of your work before people buy.',
       h1: 'Commercial photography and video in Jersey',
+      realce: ['photography'],
       entrada:
         'This service answers another question: can someone see the quality of your work before they buy from you? We create and edit photography and video for businesses in Jersey.',
       resumen:
@@ -263,6 +268,7 @@ export const servicios = {
       descripcion:
         'Websites and campaign pages with one clear action, sales follow-up, measurement and technical support for businesses in Jersey. Email us.',
       h1: 'Web design for businesses in Jersey',
+      realce: ['Web design'],
       entrada:
         'This service answers the last question: when someone is interested, is it easy for them to enquire, buy and come back? We design websites for businesses in Jersey with that path in mind.',
       resumen:

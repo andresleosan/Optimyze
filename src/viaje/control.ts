@@ -53,6 +53,11 @@ export function montarViaje(canvas: HTMLCanvasElement): void {
     const tops = paradas.map((p) => p.getBoundingClientRect().top + scrollY);
     nudos = T.nudosDeScroll(tops, raiz.scrollHeight, innerHeight, margen);
     lista = T.encuadres(paradas.length, innerWidth / innerHeight);
+    // Punto de fuga de cada parada (centro del agujero, en px de ventana): de ahí salen y hacia ahí escalan los letreros.
+    paradas.forEach((p, i) => {
+      p.style.setProperty('--fuga-x', `${(innerWidth + lista[i]!.cx * innerHeight) / 2}px`);
+      p.style.setProperty('--fuga-y', `${((1 - lista[i]!.cy) * innerHeight) / 2}px`);
+    });
     const n = NIVELES[nivel];
     const { w, h } = T.tamanoInterno(canvas.clientWidth, canvas.clientHeight, devicePixelRatio, n.maxDpr, n.maxPixeles);
     motor!.tamano(w, h);

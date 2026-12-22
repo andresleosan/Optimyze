@@ -1,6 +1,5 @@
 ---
-import '@fontsource-variable/archivo';
-import '@fontsource-variable/atkinson-hyperlegible-next';
+import '@fontsource-variable/archivo/wdth.css';
 import '../styles/global.css';
 import { requisitosDeLanzamiento } from '../contenido/seguimiento';
 
@@ -201,12 +200,15 @@ const fecha = new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeZone: 'UT
     background: var(--vacio);
     scroll-padding-top: 0;
   }
+  :global(html::before) {
+    content: none; /* sin agujero de respaldo en esta página */
+  }
 
   .marco { width: min(68rem, 100% - 2.5rem); margin-inline: auto; }
   .barra { border-bottom: 1px solid var(--linea); }
   .barra .marco, .herramientas, .titulo-lista { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .barra .marco { min-height: 4rem; }
-  .identidad { font: 650 1.45rem var(--fuente-titular); text-decoration: none; }
+  .identidad { font: 650 1.45rem var(--fuente); text-decoration: none; }
   .enlace { color: var(--ambar); text-underline-offset: 0.2em; font-size: 0.9375rem; display: inline-flex; align-items: center; min-height: 2.75rem; }
   .enlace:hover { text-decoration-thickness: 2px; }
   main { padding-bottom: clamp(3rem, 8vw, 6rem); }
@@ -227,7 +229,7 @@ const fecha = new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeZone: 'UT
   .indicador { display: flex; flex-direction: column; background: var(--sombra); padding: clamp(1rem, 2.6vw, 1.75rem); }
   .indicador .etiqueta { flex: 1; font-size: 0.9375rem; color: var(--texto-suave); }
   .indicador p { margin: 0.25rem 0 0.6rem; color: var(--texto-suave); font-size: 0.9375rem; }
-  .indicador strong { color: var(--ambar); font: 600 clamp(1.65rem, 4vw, 2.55rem)/1 var(--fuente-titular); font-variant-numeric: tabular-nums; }
+  .indicador strong { color: var(--ambar); font: 600 clamp(1.65rem, 4vw, 2.55rem)/1 var(--fuente); font-variant-numeric: tabular-nums; }
   .indicador strong span { color: var(--texto-suave); font-size: 0.72em; }
   progress { display: block; width: 100%; height: 0.45rem; border: 0; background: var(--linea); accent-color: var(--ambar); }
   progress::-webkit-progress-bar { background: var(--linea); }

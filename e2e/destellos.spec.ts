@@ -60,8 +60,8 @@ test.describe('destellos generales de la escena', () => {
       await page.clock.install({ time: inicio });
       await page.clock.pauseAt(inicio + 5000);
       await page.goto(RUTA);
-      // La transición CSS pasa en tiempo real. Aislamos el dibujo sin cambiar el flujo del documento.
-      await page.addStyleTag({ content: '#viaje { transition: none } .cabecera, main, .pie, .saltar { visibility: hidden }' });
+      // La transición CSS pasa en tiempo real. Aislamos la escena (lienzo y letreros) sin cambiar el flujo del documento.
+      await page.addStyleTag({ content: '#viaje { transition: none } .cabecera, main, .pie, .saltar { visibility: hidden } .letrero { visibility: visible }' });
       await page.clock.runFor(512);
       const raiz = page.locator('html');
       await expect(raiz).toHaveAttribute('data-viaje', 'vivo');

@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Cabecera from './Cabecera.astro';
 import JsonLd from './JsonLd.astro';
 import Pie from './Pie.astro';
-import { contenidos, correoPublico, idiomas, rutaHub, rutaServicio, rutasPrivacidad, secciones, servicios } from '../contenido';
+import { contenidos, correoPublico, idiomas, negocio, realzar, rutaHub, rutaServicio, rutasPrivacidad, secciones, servicios } from '../contenido';
 import type { Idioma } from '../contenido/tipos';
 
 interface Props {
@@ -45,8 +45,9 @@ const correoHtml = `<!--email_off-->${correo}<!--/email_off-->`;
 
   <main id="contenido-principal" data-pendiente={c.meta.revisado ? undefined : 'texto'}>
     <section id={c.inicio.ancla} data-nombre={c.inicio.menu} class="parada inicio" data-parada>
+      <p class="letrero" aria-hidden="true"><strong>{negocio.nombre}</strong></p>
       <div class="bloque">
-        <h1>{c.inicio.titular}</h1>
+        <h1 set:html={realzar(c.inicio.titular, c.inicio.realce)} />
         <p>{c.inicio.texto}</p>
         <div class="acciones">
           <a class="boton principal" href={`#${c.servicios.ancla}`}>{c.inicio.accionPrincipal}</a>
@@ -57,8 +58,8 @@ const correoHtml = `<!--email_off-->${correo}<!--/email_off-->`;
 
     <section id={c.servicios.ancla} data-otra={otra('servicios')} data-nombre={c.servicios.menu}>
       <div class="parada" data-parada>
+        <h2 class="letrero largo" set:html={realzar(c.servicios.titulo, c.servicios.realce)} />
         <div class="bloque">
-          <h2>{c.servicios.titulo}</h2>
           <ol class="indice">
             {
               c.servicios.pilares.map((p) => (
@@ -75,10 +76,8 @@ const correoHtml = `<!--email_off-->${correo}<!--/email_off-->`;
       {
         c.servicios.pilares.map((p, i) => (
           <article id={p.ancla} class="parada pilar" data-parada>
+            <p class="letrero" set:html={`<span>${i + 1}.</span> ${realzar(p.nombre, p.realce)}`} />
             <div class="bloque">
-              <p class="rotulo">
-                {i + 1}. {p.nombre}
-              </p>
               <h3>{p.pregunta}</h3>
               <p set:html={p.ayuda} />
               <ul class="entregas">
@@ -108,8 +107,8 @@ const correoHtml = `<!--email_off-->${correo}<!--/email_off-->`;
     {
       hayTrabajo && (
         <section id={c.trabajo.ancla} data-otra={otra('trabajo')} data-nombre={c.trabajo.menu} class="parada" data-parada>
+          <h2 class="letrero" set:html={realzar(c.trabajo.titulo, c.trabajo.realce)} />
           <div class="bloque ancho">
-            <h2>{c.trabajo.titulo}</h2>
             <div class="muestras">
               {c.trabajo.muestras.map((m) => (
                 <article class="muestra" data-pendiente={m.aprobada ? undefined : 'permiso'}>
@@ -131,15 +130,15 @@ const correoHtml = `<!--email_off-->${correo}<!--/email_off-->`;
     }
 
     <section id={c.equipo.ancla} data-otra={otra('equipo')} data-nombre={c.equipo.menu} class="parada" data-parada>
+      <h2 class="letrero" set:html={realzar(c.equipo.titulo, c.equipo.realce)} />
       <div class="bloque">
-        <h2>{c.equipo.titulo}</h2>
         <p>{c.equipo.texto}</p>
       </div>
     </section>
 
     <section id={c.preguntas.ancla} data-otra={otra('preguntas')} data-nombre={c.preguntas.menu} class="parada preguntas" data-parada>
+      <h2 class="letrero" set:html={realzar(c.preguntas.titulo, c.preguntas.realce)} />
       <div class="bloque">
-        <h2>{c.preguntas.titulo}</h2>
         <dl>
           {
             c.preguntas.lista.map((q) => (
@@ -155,7 +154,7 @@ const correoHtml = `<!--email_off-->${correo}<!--/email_off-->`;
 
     <section id={c.contacto.ancla} data-otra={otra('contacto')} data-nombre={c.contacto.menu} class="parada contacto" data-parada>
       <div class="bloque">
-        <h2>{c.contacto.titulo}</h2>
+        <h2 set:html={realzar(c.contacto.titulo, c.contacto.realce)} />
         <p>{c.contacto.texto}</p>
         {correo ? <p class="correo" set:html={correoHtml} /> : <p class="nota" data-pendiente="correo">{c.ui.correoPendiente}</p>}
         <div class="acciones">

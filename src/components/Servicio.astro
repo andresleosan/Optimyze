@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Cabecera from './Cabecera.astro';
 import JsonLd from './JsonLd.astro';
 import Pie from './Pie.astro';
-import { contenidos, correoPublico, idiomas, rutaHub, rutaServicio, rutasPrivacidad, servicios } from '../contenido';
+import { contenidos, correoPublico, idiomas, realzar, rutaHub, rutaServicio, rutasPrivacidad, servicios } from '../contenido';
 import type { Idioma } from '../contenido/tipos';
 
 interface Props {
@@ -49,6 +49,7 @@ const afines = x.afines.map((a) => s.lista.find((e) => e.id === a)!);
 
   <main id="contenido-principal" data-pendiente={s.revisado ? undefined : 'texto'}>
     <section id={ids.inicio} data-nombre={r.inicio} class="parada inicio" data-parada>
+      <h1 class="letrero largo" set:html={realzar(x.h1, x.realce)} />
       <div class="bloque">
         <nav aria-label={r.migas} class="migas">
           <ol>
@@ -57,7 +58,6 @@ const afines = x.afines.map((a) => s.lista.find((e) => e.id === a)!);
             <li aria-current="page">{x.nombre}</li>
           </ol>
         </nav>
-        <h1>{x.h1}</h1>
         <p>{x.entrada}</p>
         <div class="acciones">
           {correo && <a class="boton principal" href={enlaceCorreo}>{c.contacto.accion}</a>}
@@ -112,7 +112,7 @@ const afines = x.afines.map((a) => s.lista.find((e) => e.id === a)!);
 
     <section id={c.contacto.ancla} data-nombre={c.contacto.menu} class="parada contacto" data-parada>
       <div class="bloque">
-        <h2>{c.contacto.titulo}</h2>
+        <h2 set:html={realzar(c.contacto.titulo, c.contacto.realce)} />
         <p>{c.contacto.texto}</p>
         {correo ? <p class="correo" set:html={correoHtml} /> : <p class="nota" data-pendiente="correo">{c.ui.correoPendiente}</p>}
         <div class="acciones">

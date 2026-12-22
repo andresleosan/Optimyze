@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contenidos, rutaHub, rutaServicio, secciones, servicios } from './index';
+import { contenidos, realzar, rutaHub, rutaServicio, secciones, servicios } from './index';
 
 const { en, es } = contenidos;
 
@@ -20,6 +20,22 @@ describe('contenido', () => {
     const resaltados = (c: typeof es) => c.servicios.pilares.flatMap((p) => p.ayuda.match(/<strong>.*?<\/strong>/g) ?? []);
     expect(resaltados(es)).toHaveLength(4);
     expect(resaltados(en)).toHaveLength(4);
+  });
+  it('las palabras realzadas salen del propio título: el peso cambia, el texto no', () => {
+    for (const i of ['en', 'es'] as const) {
+      const c = contenidos[i];
+      const titulos: [string, string[]][] = [
+        [c.inicio.titular, c.inicio.realce],
+        ...[c.servicios, c.trabajo, c.equipo, c.preguntas, c.contacto].map((s): [string, string[]] => [s.titulo, s.realce]),
+        ...c.servicios.pilares.map((p): [string, string[]] => [p.nombre, p.realce]),
+        ...[servicios[i].hub, ...servicios[i].lista].map((s): [string, string[]] => [s.h1, s.realce]),
+      ];
+      for (const [titulo, realce] of titulos) {
+        const html = realzar(titulo, realce);
+        expect(html.match(/<strong>/g) ?? [], titulo).toHaveLength(realce.length);
+        expect(html.replace(/<\/?strong>/g, '')).toBe(titulo);
+      }
+    }
   });
   it('sin muestras, «Nuestro trabajo» sale del menú', () => {
     const sin = { ...es, trabajo: { ...es.trabajo, muestras: [] } };

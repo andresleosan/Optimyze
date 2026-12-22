@@ -77,6 +77,10 @@ export const identidadPublica = negocio.identidad.confirmado
   ? datosIdentidad : null;
 export const correoPublico = negocio.correo.confirmado ? negocio.correo.direccion.trim() : '';
 
+/** Marca con <strong> las palabras de `realce`: un mismo título en dos pesos, sin escribir el texto dos veces. */
+export const realzar = (texto: string, realce: string[]) =>
+  realce.reduce((t, palabra) => t.replace(palabra, `<strong>${palabra}</strong>`), texto);
+
 /** Secciones de primer nivel, en orden. De aquí salen el menú y el contador «2 de 6». */
 export function secciones(c: Contenido) {
   const lista = [c.inicio, c.servicios, c.trabajo, c.equipo, c.preguntas, c.contacto];

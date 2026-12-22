@@ -32,6 +32,7 @@ export const es = {
     titular: 'Marketing para que tus clientes te encuentren, entiendan lo que ofreces y se pongan en contacto.',
     texto:
       'En Optimyze creamos contenido, diseñamos webs y planificamos campañas para negocios en Jersey. Podemos ayudarte con algo tan concreto como fotografiar un servicio o trabajar contigo desde la primera búsqueda en Google hasta la reserva.',
+    realce: ['encuentren', 'entiendan', 'pongan en contacto'],
     accionPrincipal: 'Ver nuestros servicios',
     accionContacto: 'Contacto',
   },
@@ -39,10 +40,12 @@ export const es = {
     ancla: 'servicios',
     menu: 'Servicios',
     titulo: 'Cuatro pilares para que el marketing de tu empresa funcione',
+    realce: ['Cuatro pilares'],
     pilares: [
       {
         ancla: 'marca',
         nombre: 'Marca y oferta',
+        realce: ['Marca'],
         pregunta: '¿Se entiende por qué deberían elegirte?',
         ayuda:
           'Definimos a quién te diriges, qué hace valioso tu servicio y cómo explicarlo. Diseñamos identidad visual, redactamos textos para la web y anuncios, y preparamos folletos y materiales comerciales.',
@@ -50,6 +53,7 @@ export const es = {
       {
         ancla: 'visibilidad',
         nombre: 'Visibilidad y captación',
+        realce: ['Visibilidad'],
         pregunta: '¿Te encuentran las personas que necesitan lo que haces?',
         ayuda:
           'Trabajamos el posicionamiento en buscadores (<strong>SEO</strong>), el SEO local y el Perfil de Empresa en Google. Planificamos y gestionamos <strong>redes sociales</strong>, calendarios de publicaciones y campañas de pago en Google y redes como Instagram o Facebook. Elegimos los canales según el público y el presupuesto.',
@@ -57,6 +61,7 @@ export const es = {
       {
         ancla: 'contenido',
         nombre: 'Contenido y confianza',
+        realce: ['Contenido'],
         pregunta: '¿Puede alguien ver la calidad de tu trabajo antes de comprarte?',
         ayuda:
           'Creamos y editamos <strong>fotografía</strong> comercial, <strong>vídeos</strong>, reels y piezas para anuncios. Preparamos el guion, contamos la historia y adaptamos el material a la web, las redes o la campaña. Una foto puede mostrar el acabado de un trabajo y un vídeo puede explicar una decisión que el cliente suele preguntar.',
@@ -64,6 +69,7 @@ export const es = {
       {
         ancla: 'conversion',
         nombre: 'Conversión y fidelización',
+        realce: ['Conversión'],
         pregunta: 'Cuando alguien se interesa, ¿le resulta fácil consultar, comprar y volver?',
         ayuda:
           'Diseñamos webs y páginas de campaña con una acción clara. Revisamos el camino hasta la llamada, la reserva o la compra. Podemos preparar seguimiento comercial y campañas de email para clientes que quieran recibirlas. Acordamos qué resultado medir y usamos esa información para ajustar la siguiente campaña.',
@@ -87,6 +93,7 @@ export const es = {
     ancla: 'trabajo',
     menu: 'Nuestro trabajo',
     titulo: 'Nuestro trabajo',
+    realce: ['trabajo'],
     // Muestras A y B: sin nombre de cliente ni imagen hasta que haya permiso confirmado.
     muestras: [
       {
@@ -111,6 +118,7 @@ export const es = {
     ancla: 'equipo',
     menu: 'Quiénes somos',
     titulo: 'Quiénes somos',
+    realce: ['somos'],
     texto:
       'Somos Optimyze, un equipo en Jersey que reúne marketing, diseño y producción audiovisual. Colaboramos con especialistas en software cuando el proyecto necesita una web, una integración o una herramienta propia. Empezamos por entender qué quieres conseguir y qué materiales tienes. Después te proponemos qué producir, dónde utilizarlo y cómo valorar el resultado.',
   },
@@ -118,6 +126,7 @@ export const es = {
     ancla: 'preguntas',
     menu: 'Preguntas frecuentes',
     titulo: 'Preguntas frecuentes',
+    realce: ['Preguntas'],
     lista: [
       {
         pregunta: '¿Qué servicios puedo contratar por separado?',
@@ -211,6 +220,7 @@ export const es = {
     ancla: 'contacto',
     menu: 'Contacto',
     titulo: '¿Quieres hablar de tu negocio?',
+    realce: ['tu negocio'],
     texto: 'Escríbenos. Puedes empezar con una idea, una duda o un ejemplo de algo que te gustaría mejorar.',
     accion: 'Escríbenos por correo',
     asunto: 'Consulta General',

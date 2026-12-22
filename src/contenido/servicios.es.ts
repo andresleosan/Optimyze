@@ -11,6 +11,7 @@ export const servicios = {
     descripcion:
       'Marca y oferta, SEO, redes sociales y anuncios, fotografía y vídeo, y diseño web para negocios en Jersey. Mira qué hacemos y cómo trabajamos.',
     h1: 'Servicios de marketing para negocios en Jersey',
+    realce: ['Servicios'],
     entrada:
       'Optimyze es un equipo en Jersey que reúne marketing, diseño y producción audiovisual. Estos son los servicios que ofrecemos. Puedes empezar por uno solo, y elegimos los canales según el público y el presupuesto.',
     preguntas: [
@@ -51,6 +52,7 @@ export const servicios = {
       descripcion:
         'Definimos a quién te diriges y qué hace valioso tu servicio, con identidad visual, textos y folletos para tu negocio en Jersey. Hablemos.',
       h1: 'Marca y oferta para negocios en Jersey',
+      realce: ['Marca y oferta'],
       entrada:
         'Este servicio responde a una pregunta sencilla: ¿se entiende por qué deberían elegirte? Ayudamos a negocios en Jersey a explicar con claridad qué ofrecen y qué hace valioso su servicio.',
       resumen:
@@ -104,6 +106,7 @@ export const servicios = {
       descripcion:
         'SEO, SEO local y Perfil de Empresa en Google para que te encuentren quienes necesitan lo que haces en Jersey. Cuéntanos qué quieres mejorar.',
       h1: 'SEO para negocios en Jersey',
+      realce: ['SEO'],
       entrada:
         'Visibilidad significa que te encuentren las personas que necesitan lo que haces. Trabajamos el posicionamiento en buscadores de negocios en Jersey y elegimos qué reforzar según el público y el presupuesto.',
       resumen:
@@ -157,6 +160,7 @@ export const servicios = {
       descripcion:
         'Gestión de redes sociales, calendarios de publicaciones y campañas de pago en Google, Instagram y Facebook para negocios en Jersey.',
       h1: 'Redes sociales y anuncios en Jersey',
+      realce: ['Redes sociales'],
       entrada:
         'Planificamos y gestionamos las redes sociales de negocios en Jersey, y las campañas de pago en Google y en redes. Elegimos los canales según el público y el presupuesto.',
       resumen:
@@ -210,6 +214,7 @@ export const servicios = {
       descripcion:
         'Fotografía comercial, vídeos, reels y piezas para anuncios con guion para negocios en Jersey. Muestra la calidad de tu trabajo antes de que te compren.',
       h1: 'Fotografía y vídeo comercial en Jersey',
+      realce: ['Fotografía'],
       entrada:
         'Este servicio responde a otra pregunta: ¿puede alguien ver la calidad de tu trabajo antes de comprarte? Creamos y editamos fotografía y vídeo para negocios en Jersey.',
       resumen:
@@ -263,6 +268,7 @@ export const servicios = {
       descripcion:
         'Webs y páginas de campaña con una acción clara, seguimiento comercial, medición y apoyo técnico para negocios en Jersey. Escríbenos.',
       h1: 'Diseño web para negocios en Jersey',
+      realce: ['Diseño web'],
       entrada:
         'Este servicio responde a la última pregunta: cuando alguien se interesa, ¿le resulta fácil consultar, comprar y volver? Diseñamos webs para negocios en Jersey con ese camino en mente.',
       resumen:

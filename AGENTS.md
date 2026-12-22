@@ -15,7 +15,7 @@ Web pública de Optimyze: la portada bilingüe, un hub de servicios y cinco pág
 ## Arquitectura en dos capas
 
 1. **Documento.** Todo el contenido es HTML estático en flujo normal, legible y navegable sin JavaScript ni WebGL. Los textos viven en un archivo por idioma. Secciones, pilares, muestras y preguntas son listas, y de ellas salen el menú y las paradas del viaje.
-2. **Escena.** Un lienzo fijo detrás, decorativo: sin texto, sin foco y sin eventos de puntero. Lee la lista de paradas y el avance del scroll. Tiene tres estados: animada, fotograma fijo y respaldo en CSS.
+2. **Escena.** Un lienzo fijo, decorativo: sin texto, sin foco y sin eventos de puntero. Tiene transparencia: los letreros del documento se pintan detrás de él (`z-index: -2`) y el agujero negro los tapa. Lee la lista de paradas y el avance del scroll. Tiene tres estados: animada, fotograma fijo y respaldo en CSS.
 
 La visibilidad del contenido nunca depende del bucle de animación. Nada dibujado en el lienzo tiene que casar con un elemento del documento.
 
@@ -47,7 +47,9 @@ Para publicar en producción, ejecuta ese flujo en GitHub Actions sobre `main` c
 - `src/components/Pagina.astro`: la página, igual para los dos idiomas.
 - `src/contenido/servicios.en.ts` y `servicios.es.ts`: hub y páginas de servicio. Añadir un servicio es añadir un elemento a `lista` en los dos archivos: rutas, hub, pie, migas, datos estructurados y sitemap salen de ahí. `revisado: false` marca el texto como borrador (`data-pendiente="texto"`) y la compilación de producción falla hasta que el dueño lo apruebe.
 - `src/components/`: `Servicio.astro` y `Hub.astro` (páginas de `src/pages/services/` y `src/pages/es/servicios/`), `Cabecera.astro`, `Pie.astro` y `JsonLd.astro`, comunes a todas las páginas.
-- `src/styles/animaciones.css`: animaciones de texto solo con CSS. Solo con `prefers-reduced-motion: no-preference` y sin `html[data-pausa]`; las de scroll, además dentro de `@supports (animation-timeline: view())`. Ningún fotograma baja de opacidad 0,5.
+- **Letreros** (`.letrero`): el título de una parada colocado dentro de la escena. Es HTML normal y hermano anterior de `.bloque`. Para poner texto en otra parada, añade ahí un elemento con esa clase. `<strong>` marca la palabra enorme y el resto va fino; las palabras salen de `realce` en `src/contenido/` y tienen que estar en el propio título. Títulos largos: `.letrero.largo`. Una palabra nunca debe salirse de su caja (sería invisible): lo comprueba `e2e/letreros.spec.ts`.
+- Una sola letra, Archivo variable. La jerarquía sale del tamaño, el peso y la anchura (`--peso-*` y `--letrero` en `global.css`).
+- `src/styles/animaciones.css`: animaciones de texto solo con CSS. Solo con `prefers-reduced-motion: no-preference` y sin `html[data-pausa]`; las de scroll, además dentro de `@supports (animation-timeline: view())`. El texto de lectura nunca baja de opacidad 0,5; un letrero solo se apaga fuera de su parada. Una `animation-timeline` con nombre va en una variable: si no, el minificador rompe la regla.
 - `src/styles/global.css`: variables de diseño y estilos.
 - Pausa: el botón `#pausa` es de `src/viaje/pagina.ts` (visible siempre que haya JavaScript, aunque no haya WebGL); guarda `viaje-pausa` en `localStorage`, alterna `html[data-pausa]` y avisa a la escena con el evento `viaje-pausa`. Un script en línea del `<head>` (`Base.astro`) pone el atributo antes de pintar.
 - `src/viaje/`: la escena. `tiempo.ts` es lógica pura con pruebas, `motor.ts` dibuja en WebGL y `control.ts` la une al scroll y a los enlaces. Las paradas son los elementos con `data-parada`: el encuadre de cada una se calcula de cuántas hay.

@@ -1,6 +1,6 @@
 ---
-import '@fontsource-variable/archivo';
-import '@fontsource-variable/atkinson-hyperlegible-next';
+import '@fontsource-variable/archivo/wdth.css';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import '../styles/global.css';
 import '../styles/animaciones.css';
 import { contenidos, idiomas } from '../contenido';
@@ -29,6 +29,8 @@ const altImagenSocial = `${titulo}. ${contenidos[idioma].meta.imagenSocialAlt}`;
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <meta name="theme-color" content="#07080c" />
+    {/* Es la única letra de la web: si llega tarde, los títulos cambian de alto y un ancla aterriza desplazada. */}
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {
       alternas && (

@@ -18,6 +18,32 @@ export function enlazarPausa(): void {
   });
 }
 
+/** Pantallas por segundo a partir de las que los letreros pasarían por delante como destellos (WCAG 2.3.1: máximo tres por segundo). */
+const CARRERA = 2;
+
+// Mientras se baja muy deprisa, html[data-carrera] apaga los letreros (animaciones.css). No depende de WebGL.
+export function vigilarCarrera(): void {
+  const raiz = document.documentElement;
+  let y = scrollY;
+  let t = performance.now();
+  let fin = 0;
+  addEventListener(
+    'scroll',
+    () => {
+      const ahora = performance.now();
+      if (ahora - t < 80) return; // ventana mínima: entre dos eventos seguidos la velocidad es ruido
+      const v = Math.abs(scrollY - y) / innerHeight / ((ahora - t) / 1000);
+      y = scrollY;
+      t = ahora;
+      if (v < CARRERA) return;
+      raiz.dataset.carrera = '';
+      clearTimeout(fin);
+      fin = window.setTimeout(() => delete raiz.dataset.carrera, 300);
+    },
+    { passive: true },
+  );
+}
+
 // Progreso («Servicios · 2 de 6») y enlace activo del menú. No depende de WebGL.
 export function seguirSecciones(): void {
   const secciones = [...document.querySelectorAll<HTMLElement>('main > section[id]')];

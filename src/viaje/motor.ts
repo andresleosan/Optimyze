@@ -134,7 +134,9 @@ void main(){
   col = 1.0-exp(-col*uExposure);
   col = pow(col, vec3(1.0/2.2));
   col += (fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))-0.5)/255.0;   // tramado: evita bandas en negros
-  o = vec4(col, 1.0);
+  // Alfa premultiplicada: la sombra y el disco tapan los letreros del documento (z-index -2, detrás del lienzo);
+  // el cielo es transparente y su luz se suma. Así un título HTML queda entre las estrellas y el agujero.
+  o = vec4(col, escapa > 0.0 ? acc.a : 1.0);
 }`;
 
 const VS_ESTRELLAS = `#version 300 es
@@ -174,7 +176,7 @@ void main(){
   float d = length(vec2(dx, vQ.y))/vW;
   float a = exp(-d*d*3.5);
   float cabeza = mix(0.25, 1.0, clamp(vQ.x/max(vLen, 1e-5), 0.0, 1.0));
-  o = vec4(vCol*a*cabeza, 1.0);
+  o = vec4(vCol*a*cabeza, 0.0);   // luz aditiva: no tapa lo que hay detrás
 }`;
 
 export const NIVELES = {
@@ -217,7 +219,7 @@ const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
  * (demasiado lento): en ese caso la página se queda con el respaldo en CSS.
  */
 export function crearMotor(canvas: HTMLCanvasElement, acento: [number, number, number], permitirSoftware = false): Motor | null {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false });
   if (!gl) return null;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info');
   const renderer = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
