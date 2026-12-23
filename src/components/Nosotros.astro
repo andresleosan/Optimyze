@@ -1,0 +1,25 @@
+---
+import Cierre from './Cierre.astro';
+import Titular from './Titular.astro';
+import { comun, inicio, paginas } from '../textos';
+import { ruta } from '../textos/rutas';
+import type { Idioma, Ruta } from '../textos/tipos';
+const { idioma, ruta: r } = Astro.props as { idioma: Idioma; ruta: Ruta };
+const { ui } = comun(idioma);
+const t = paginas(idioma).nosotros;
+const { final, forja } = inicio(idioma);
+---
+<article class="pagina" data-lado="derecha">
+  <Titular idioma={idioma} h1={r.h1[idioma]} respuesta={t.respuesta} aqui={ui.nosotros} />
+  <div class="hoja">
+    {t.apartados.map((a, n) => <section class={n ? 'apartado' : 'apartado presentacion'}><h2>{a.titulo}</h2><div>{a.parrafos.map((p, i) => <p class={i ? undefined : 'voz'}>{p}</p>)}</div></section>)}
+    {/* El ancla la usa la escena `forja` de la portada. */}
+    <section class="investigacion" id={idioma === 'en' ? 'research' : 'investigacion'}>
+      <h2>{t.investigacion.titulo}</h2>
+      <p class="voz">{t.investigacion.texto}</p>
+      <dl>{forja.posibilidades.map((x) => <div><dt>{x.nombre}</dt><dd>{x.texto}</dd></div>)}</dl>
+    </section>
+    <p class="salidas"><a class="enlace" href={ruta('servicios').url[idioma]}>{ui.verTodos}</a><a class="enlace" href={ruta('preguntas').url[idioma]}>{ui.preguntas}</a></p>
+  </div>
+  <Cierre idioma={idioma} accion={final.accion} asunto={final.asunto} volver={{ texto: ui.volverViaje, href: ruta('inicio').url[idioma] }} />
+</article>

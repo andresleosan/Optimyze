@@ -1,0 +1,30 @@
+---
+import Titular from './Titular.astro';
+import { correo } from '../lib/paginas';
+import { idiomas, paginas, privacidad } from '../textos';
+import { negocio } from '../textos/negocio';
+import type { Idioma } from '../textos/tipos';
+const { idioma } = Astro.props as { idioma: Idioma };
+const aviso = privacidad(idioma);
+const pendiente = !negocio.avisoPrivacidad.confirmado;
+const fecha = '2026-11-20';
+const fechaLocal = new Intl.DateTimeFormat(idiomas[idioma].html, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(fecha));
+---
+<article class="pagina sin-astro privacidad">
+  <Titular idioma={idioma} h1={aviso.titulo} respuesta={aviso.descripcion} aqui={aviso.titulo}>
+    {pendiente && <p class="estado" data-pendiente="privacidad">{aviso.borrador}</p>}
+    <p>{aviso.fecha} <time datetime={fecha}>{fechaLocal}</time></p>
+  </Titular>
+  <div class="hoja">
+    <section class="apartado">
+      <h2>{aviso.responsable}</h2>
+      <div>
+        <p>{negocio.identidad.nombreLegal}, {negocio.identidad.forma[idioma].toLowerCase()}. {negocio.identidad.direccion}</p>
+        {pendiente && <p>{aviso.representantePendiente}</p>}
+        <p><a href={correo(paginas(idioma).contacto.asunto)}>{negocio.correo}</a></p>
+      </div>
+    </section>
+    {aviso.secciones.map((s) => <section class="apartado"><h2>{s.titulo}</h2><div>{s.parrafos.map((p) => <p>{p}</p>)}</div></section>)}
+    <p class="salidas"><a class="enlace" href="https://www.jerseyoic.org/raise-a-concern">{aviso.queja}</a></p>
+  </div>
+</article>

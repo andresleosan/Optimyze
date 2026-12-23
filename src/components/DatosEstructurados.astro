@@ -1,0 +1,71 @@
+---
+// JSON-LD por tipo de página. Repite lo que se ve, ni más ni menos: sin FAQPage, reseñas ni rangos de precio.
+import { areas, urlPrivacidad } from '../lib/paginas';
+import { comun, idiomas, paginas, servicio } from '../textos';
+import { negocio, precios } from '../textos/negocio';
+import { ruta } from '../textos/rutas';
+import type { Idioma, Ruta } from '../textos/tipos';
+
+/** Sin `ruta`: aviso de privacidad. */
+interface Props { idioma: Idioma; ruta?: Ruta; titulo?: string }
+const { idioma, ruta: r, titulo = '' } = Astro.props;
+const abs = (camino: string) => new URL(camino, Astro.site).href;
+const { ui } = comun(idioma);
+const url = abs((r?.url ?? urlPrivacidad)[idioma]);
+const empresa = { '@id': abs('/#business') };
+const jersey = { '@type': 'AdministrativeArea', name: 'Jersey' };
+const { identidad } = negocio;
+
+const grafo: object[] = [
+  {
+    '@type': 'LocalBusiness', ...empresa, name: negocio.nombre, url: abs('/'), email: negocio.correo, description: comun(idioma).identidad,
+    logo: abs('/favicon.svg'), image: abs(`/og/optimyze-${idioma}.jpg`),
+    address: { '@type': 'PostalAddress', streetAddress: identidad.calle, addressLocality: identidad.localidad, postalCode: identidad.codigoPostal, addressCountry: identidad.pais },
+    areaServed: jersey,
+    ...(negocio.perfiles.enlaces.length && { sameAs: negocio.perfiles.enlaces.map((p) => p.url) }),
+  },
+];
+
+const nombre = (x: Ruta) => (x.tipo === 'area' || x.tipo === 'servicio' ? servicio(idioma, x.id).menu : ui[x.tipo === 'catalogo' ? 'servicios' : x.tipo]);
+if (r?.tipo === 'inicio') {
+  grafo.push({ '@type': 'WebSite', '@id': abs('/#website'), name: negocio.nombre, url: abs('/'), inLanguage: Object.values(idiomas).map((i) => i.html), publisher: empresa });
+} else {
+  const camino: { name: string; item: string }[] = [{ name: ui.inicio, item: abs(ruta('inicio').url[idioma]) }];
+  const poner = (x: Ruta) => camino.push({ name: nombre(x), item: abs(x.url[idioma]) });
+  if (r?.area) poner(ruta('servicios'));
+  if (r?.tipo === 'servicio') poner(ruta(r.area!));
+  if (r) poner(r);
+  else camino.push({ name: titulo, item: url });
+  grafo.push({ '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: camino.map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })) });
+}
+
+if (r?.tipo === 'catalogo')
+  grafo.push({ '@type': 'ItemList', '@id': `${url}#list`, name: r.h1[idioma], itemListElement: areas.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: nombre(a), url: abs(a.url[idioma]) })) });
+
+if (r?.tipo === 'area' || r?.tipo === 'servicio')
+  grafo.push({ '@type': 'Service', '@id': `${url}#service`, name: nombre(r), serviceType: nombre(r), description: r.descripcion[idioma], url, provider: empresa, areaServed: jersey });
+
+if (r?.tipo === 'paquetes') {
+  const importe = (price: number, mas: object = {}) => ({ '@type': 'UnitPriceSpecification', price, priceCurrency: 'GBP', valueAddedTaxIncluded: false, ...mas });
+  const { primero, segundo } = precios;
+  const oferta: Record<string, object[]> = {
+    primero: [importe(primero.unico)],
+    segundo: [
+      importe(segundo.arranque, { priceComponentType: 'https://schema.org/ActivationFee' }),
+      importe(segundo.mes, { priceComponentType: 'https://schema.org/Subscription', unitCode: 'MON', billingDuration: { '@type': 'QuantitativeValue', minValue: segundo.meses, unitCode: 'MON' } }),
+    ],
+  };
+  // El plan Optimyze se acuerda hablando: va sin oferta, nunca con precio 0 ni un «desde».
+  for (const [id, p] of Object.entries(paginas(idioma).paquetes.lista))
+    grafo.push({
+      '@type': 'Service', '@id': `${url}#${id}`, name: `${p.nombre}: ${p.descriptivo}`, description: p.paraQuien, url: `${url}#${id}`, provider: empresa, areaServed: jersey,
+      ...(oferta[id] && { offers: { '@type': 'Offer', url: `${url}#${id}`, priceSpecification: oferta[id] } }),
+    });
+}
+
+if (r?.tipo === 'contacto' || r?.tipo === 'nosotros')
+  grafo.push({ '@type': r.tipo === 'contacto' ? 'ContactPage' : 'AboutPage', '@id': `${url}#webpage`, url, name: r.titulo[idioma], description: r.descripcion[idioma], inLanguage: idiomas[idioma].html, mainEntity: empresa });
+
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo }).replaceAll('<', '\\u003c');
+---
+<script type="application/ld+json" set:html={json} />

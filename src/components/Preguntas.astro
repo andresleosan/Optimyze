@@ -1,0 +1,23 @@
+---
+import Cierre from './Cierre.astro';
+import Dudas from './Dudas.astro';
+import Titular from './Titular.astro';
+import { comun, inicio, paginas } from '../textos';
+import { ruta } from '../textos/rutas';
+import type { Idioma, Ruta } from '../textos/tipos';
+const { idioma, ruta: r } = Astro.props as { idioma: Idioma; ruta: Ruta };
+const { ui } = comun(idioma);
+const t = paginas(idioma).preguntas;
+const { final } = inicio(idioma);
+const ancla = (texto: string) => texto.normalize('NFD').replace(/[^\w\s-]/g, '').trim().toLowerCase().replace(/\s+/g, '-');
+---
+<article class="pagina sin-astro">
+  <Titular idioma={idioma} h1={r.h1[idioma]} respuesta={t.respuesta} aqui={ui.preguntas}>
+    <ul class="indice">{t.grupos.map((g) => <li><a href={`#${ancla(g.titulo)}`} data-directo>{g.titulo}</a></li>)}</ul>
+  </Titular>
+  <div class="hoja">
+    {t.grupos.map((g) => <section class="consultas" id={ancla(g.titulo)}><h2>{g.titulo}</h2><Dudas lista={g.lista} /></section>)}
+    <p class="salidas"><a class="enlace" href={ruta('paquetes').url[idioma]}>{ui.paquetes}</a><a class="enlace" href={ruta('servicios').url[idioma]}>{ui.verTodos}</a><a class="enlace" href={ruta('nosotros').url[idioma]}>{ui.nosotros}</a></p>
+  </div>
+  <Cierre idioma={idioma} accion={final.accion} asunto={final.asunto} />
+</article>

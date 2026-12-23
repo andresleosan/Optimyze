@@ -1,0 +1,34 @@
+---
+import Titular from './Titular.astro';
+import { correo, letras, urlPrivacidad } from '../lib/paginas';
+import { comun, paginas } from '../textos';
+import { negocio } from '../textos/negocio';
+import { ruta } from '../textos/rutas';
+import type { Idioma, Ruta } from '../textos/tipos';
+const { idioma, ruta: r } = Astro.props as { idioma: Idioma; ruta: Ruta };
+const { ui } = comun(idioma);
+const t = paginas(idioma).contacto;
+const [buzon, dominio] = negocio.correo.split('@');
+---
+<article class="pagina" data-lado="derecha">
+  <Titular idioma={idioma} h1={r.h1[idioma]} respuesta={t.respuesta} aqui={ui.contacto}>
+    <p class="acciones"><a class="boton" href={correo(t.asunto)}>{ui.escribir}</a></p>
+  </Titular>
+  <div class="hoja">
+    <div class="direccion">
+      <p><a href={correo(t.asunto)} style={`--n:${letras(negocio.correo)}`}>{buzon}<wbr />@{dominio}</a></p>
+      <address>
+        <strong>{negocio.identidad.nombreLegal}</strong><br />{negocio.identidad.calle}<br />{negocio.identidad.localidad}, {negocio.identidad.codigoPostal}<br />Jersey
+      </address>
+    </div>
+    <section class="apartado">
+      <h2>{t.que.titulo}</h2>
+      <ul class="lineas">{t.que.lista.map((x) => <li>{x}</li>)}</ul>
+    </section>
+    <section class="como">
+      <h2>{t.despues.titulo}</h2>
+      <ol class="trayecto" style={`--pasos:${t.despues.pasos.length}`}>{t.despues.pasos.map((x) => <li><p>{x}</p></li>)}</ol>
+    </section>
+    <p class="salidas"><a class="enlace" href={ruta('paquetes').url[idioma]}>{ui.paquetes}</a><a class="enlace" href={ruta('servicios').url[idioma]}>{ui.verTodos}</a><a class="enlace" href={ruta('nosotros').url[idioma]}>{ui.nosotros}</a><a class="enlace" href={urlPrivacidad[idioma]}>{ui.privacidad}</a></p>
+  </div>
+</article>

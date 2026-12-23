@@ -10,6 +10,7 @@ export default defineConfig({
   trailingSlash: 'always',
   // Astro 7 quita por defecto los espacios entre elementos en líneas distintas; true = reglas de HTML.
   compressHTML: true,
+  devToolbar: { enabled: false },
   i18n: {
     locales: ['en', 'es'],
     defaultLocale: 'en',
@@ -20,8 +21,9 @@ export default defineConfig({
       name: 'seguimiento-en-vista-previa',
       hooks: {
         'astro:config:setup': ({ command, injectRoute }) => {
+          if (command === 'dev') injectRoute({ pattern: '/lab', entrypoint: './src/universo/Laboratorio.astro' });
           if (command === 'dev' || process.env.PUBLIC_URL_VISTA_PREVIA) {
-            injectRoute({ pattern: '/es/seguimiento', entrypoint: './src/components/Seguimiento.astro' });
+            injectRoute({ pattern: '/es/seguimiento', entrypoint: './src/seguimiento/Seguimiento.astro' });
           }
         },
       },

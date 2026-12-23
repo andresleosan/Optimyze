@@ -1,17 +1,22 @@
 ---
-import Base from '../layouts/Base.astro';
-import { contenidos, idiomas } from '../contenido';
-const { en, es } = contenidos;
+// Una sola 404 para los dos idiomas: Cloudflare Pages sirve este archivo en cualquier dirección desconocida.
+import '../estilos/pagina.css';
+import Universo from '../layouts/Universo.astro';
+import { comun, idiomas } from '../textos';
+import { ruta } from '../textos/rutas';
+const { ui } = comun('en');
 ---
-
-<Base idioma="en" titulo="404 · Optimyze" descripcion={en.ui.noEncontrada} alternas={false}>
-  <main id="contenido">
-    <section class="parada">
-      <div class="bloque">
-        <h1>404</h1>
-        <p>{en.ui.noEncontrada} <a href={idiomas.en.ruta}>{en.ui.volverInicio}</a></p>
-        <p lang="es">{es.ui.noEncontrada} <a href={idiomas.es.ruta}>{es.ui.volverInicio}</a></p>
-      </div>
-    </section>
-  </main>
-</Base>
+<Universo idioma="en" titulo="404 | Optimyze" descripcion={ui.noEncontrada} url={false}>
+  <article class="pagina sin-astro perdida">
+    {(['en', 'es'] as const).map((i) => {
+      const { ui } = comun(i), H = i === 'en' ? 'h1' : 'h2';
+      return (
+        <section lang={idiomas[i].html}>
+          <H>{ui.noEncontrada}</H>
+          <p>{ui.noEncontradaTexto}</p>
+          <p class="acciones"><a class="boton" href={ruta('servicios').url[i]}>{ui.verTodos}</a><a class="boton fino" href={ruta('inicio').url[i]}>{ui.volverInicio}</a></p>
+        </section>
+      );
+    })}
+  </article>
+</Universo>

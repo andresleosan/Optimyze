@@ -1,0 +1,40 @@
+{
+  "id": "WEB-21",
+  "titulo": "Web nueva: un viaje por 13 escenas del universo, catálogo completo y paquetes",
+  "estado": "parcial",
+  "responsable": "desarrollo",
+  "criterio": [
+    "La portada recorre 13 escenas dibujadas en WebGL2 propio; cada área de servicio es un astro y cada servicio, una pieza que se enciende al señalarla.",
+    "La «O» del nombre es un agujero negro y el recorrido termina en otro, el del plan mayor.",
+    "Todo el contenido es HTML legible sin JavaScript ni WebGL, en inglés y español, con una página por área.",
+    "Precios visibles de los dos primeros paquetes y plan mayor acordado con el cliente.",
+    "Una sola letra, Mona Sans: la jerarquía sale del tamaño, el peso y la anchura.",
+    "Al bajar deprisa ninguna escena supera el límite de destellos de WCAG 2.3.1.",
+    "La publicación en producción falla mientras el dueño no confirme los textos, los perfiles y el aviso de privacidad."
+  ],
+  "depende": [
+    "WEB-20"
+  ],
+  "comprueba": [],
+  "recursos": [
+    "src/universo",
+    "src/components",
+    "src/estilos",
+    "src/textos",
+    "src/pages",
+    "src/lib/paginas.ts",
+    "scripts/check-release.mjs",
+    "e2e"
+  ],
+  "hecho": "Motor, 13 astros, portada, plantillas de página, textos en dos idiomas, datos estructurados, comprobación de publicación y pruebas de navegador.",
+  "falta": "Verla en un teléfono y en un ordenador con GPU: aquí solo se ha dibujado por software.",
+  "bloqueo": "",
+  "siguiente": "Vista previa en dispositivos reales y ajustes de rendimiento.",
+  "evidencia": [
+    "2026-12-23 · pnpm check, pnpm test (18), pnpm build y pnpm check:release correctos",
+    "2026-12-23 · Pruebas de navegador a 360 y 1280 px pasadas en dos mitades en paralelo. Una prueba de geometría fallaba a ratos porque las tarjetas animaban su relleno al cambiar de tamaño; corregido y repetida cinco veces.",
+    "2026-12-23 · Destellos (WCAG 2.3.1, límite 25 %) por debajo del límite en la escena de la demanda a dos velocidades y en el salto. Antes de la larga exposición llegaban al 90 %.",
+    "2026-12-23 · Sin probar todavía en un teléfono ni con GPU: aquí todo se dibuja por software."
+  ],
+  "actualizado": "2026-12-23"
+}

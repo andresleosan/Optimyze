@@ -1,53 +1,60 @@
 ---
-import { contenidos, correoPublico, identidadPublica, negocio, rutaHub, rutaServicio, rutasPrivacidad, servicios } from '../contenido';
-import type { Idioma } from '../contenido/tipos';
-
-interface Props {
-  idioma: Idioma;
-}
-const { idioma } = Astro.props;
-const c = contenidos[idioma];
-const s = servicios[idioma];
-const correo = correoPublico;
-const enlaceCorreo = `mailto:${correo}?subject=${encodeURIComponent(c.contacto.asunto)}`;
-const registro = negocio.registroPrivacidad.confirmado ? negocio.registroPrivacidad.numero.trim() : '';
-const privacidadPendiente = !negocio.avisoPrivacidad.confirmado;
-// Cloudflare puede ofuscar los correos del HTML: estas marcas lo evitan, para que la dirección se pueda copiar sin JavaScript.
-const correoHtml = `<!--email_off-->${correo}<!--/email_off-->`;
+import { areas, correo, paginasDe, urlPrivacidad } from '../lib/paginas';
+import { comun, paginas, servicio } from '../textos';
+import { negocio } from '../textos/negocio';
+import { ruta } from '../textos/rutas';
+import type { Idioma } from '../textos/tipos';
+const { idioma } = Astro.props as { idioma: Idioma };
+const { ui, identidad } = comun(idioma);
+const p = paginas(idioma);
+const url = (id: string) => ruta(id).url[idioma];
+const paquetes = Object.entries(p.paquetes.lista);
 ---
-
-<footer class="pie">
-  <div>
-    <p>{negocio.nombre} · Jersey</p>
-    {
-      identidadPublica
-        ? <p>{[identidadPublica.nombreLegal, identidadPublica.forma[idioma], identidadPublica.direccion, identidadPublica.numeroRegistro].filter(Boolean).join(' · ')}</p>
-        : <p data-pendiente="identidad">{c.ui.identidadPendiente}</p>
-    }
-    {registro ? <p>{c.ui.etiquetaRegistro} · {registro}</p> : <p data-pendiente="registro">{c.ui.registroPendiente}</p>}
+<footer class="pie" data-pendiente={negocio.perfiles.confirmado ? undefined : 'perfiles'}>
+  <div class="quien">
+    <a class="nombre" href={url('inicio')}>Optimyze</a>
+    <p>{identidad}</p>
+    <p><a class="correo" href={correo(p.contacto.asunto)}>{negocio.correo}</a></p>
   </div>
-  <div>
-    <ul class="servicios-pie">
-      <li><a href={rutaHub(idioma)}>{s.hub.nombre}</a></li>
-      {s.lista.map((x) => <li><a href={rutaServicio(idioma, x.id)}>{x.nombre}</a></li>)}
+  <nav aria-label={ui.servicios}>
+    <ul class="areas">
+      {areas.map((a) => (
+        <li>
+          <a class="area" href={a.url[idioma]}>{servicio(idioma, a.id).menu}</a>
+          {paginasDe(a.id).length > 1 && <ul>{paginasDe(a.id).slice(1).map((r) => <li><a href={r.url[idioma]}>{servicio(idioma, r.id).menu}</a></li>)}</ul>}
+        </li>
+      ))}
+      <li>
+        <a class="area" href={url('paquetes')}>{ui.paquetes}</a>
+        <ul>{paquetes.map(([id, x]) => <li><a href={`${url('paquetes')}#${id}`}>{x.nombre}</a></li>)}</ul>
+      </li>
     </ul>
-  </div>
-  <div>
-    {correo && <p><a href={enlaceCorreo} set:html={correoHtml} /></p>}
-    <p><a href={rutasPrivacidad[idioma]}>{c.aviso.titulo}</a></p>
-    {privacidadPendiente && <p data-pendiente="privacidad">{c.aviso.borrador}</p>}
-    {
-      negocio.perfiles.confirmado
-        ? negocio.perfiles.enlaces.map((perfil) => <p><a href={perfil.url}>{perfil.nombre}</a></p>)
-        : <p data-pendiente="perfiles">{c.ui.perfilesPendientes}</p>
-    }
+  </nav>
+  <div class="legal">
+    <ul>
+      {(['servicios', 'nosotros', 'preguntas', 'contacto'] as const).map((id) => <li><a href={url(id)}>{ui[id]}</a></li>)}
+      <li><a href={urlPrivacidad[idioma]}>{ui.privacidad}</a></li>
+    </ul>
+    <address>{negocio.identidad.nombreLegal}, {negocio.identidad.forma[idioma].toLowerCase()}. {negocio.identidad.direccion}</address>
+    <p>{ui.registro}: {negocio.registroPrivacidad}</p>
   </div>
 </footer>
 
 <style>
-  .servicios-pie {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
+  .pie { position: relative; z-index: 2; display: grid; gap: clamp(2.5rem, 5vw, 4.5rem) clamp(2rem, 6vw, 7rem); padding: clamp(3.5rem, 7vw, 6rem) var(--margen) 2.5rem; background: var(--tinta); border-top: 1px solid var(--linea-fina); font-size: 0.95rem; color: var(--marfil-2); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  p { margin: 0 0 1.25rem; max-width: 34ch; }
+  a { display: inline-block; padding: 0.3rem 0; text-decoration: none; }
+  a:hover { color: var(--oro); text-decoration: underline; }
+  .nombre { padding-top: 0; font-size: clamp(2rem, 3.2vw, 3rem); font-weight: 800; font-stretch: 125%; line-height: 1; letter-spacing: -0.03em; color: var(--marfil); }
+  .nombre + p { margin-top: 1rem; }
+  .correo { color: var(--oro); font-weight: 550; overflow-wrap: anywhere; }
+  .areas { columns: 11.5rem; column-gap: 2rem; }
+  .areas > li { break-inside: avoid; padding-bottom: 1.5rem; }
+  .area { color: var(--marfil); font-weight: 650; font-stretch: 108%; }
+  .legal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--linea-fina); font-size: 0.875rem; }
+  .legal ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-right: auto; }
+  .legal p { margin: 0; max-width: none; }
+  address { font-style: normal; }
+  @media (min-width: 60rem) { .pie { grid-template-columns: minmax(16rem, 4fr) 9fr; } .legal { grid-column: 1 / -1; } }
 </style>

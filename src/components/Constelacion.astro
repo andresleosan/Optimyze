@@ -1,0 +1,19 @@
+---
+// La figura de cada paquete, la misma que se enciende en la escena `constelaciones`: tres puntos, una ruta de siete y
+// la que lo une todo alrededor de un hueco oscuro. Decorativa.
+const figuras = {
+  primero: { puntos: [[60, 175], [150, 45], [250, 150]], lineas: ['M60 175 150 45 250 150Z'] },
+  segundo: { puntos: [[24, 178], [70, 128], [112, 152], [150, 92], [196, 112], [232, 58], [282, 30]], lineas: ['M24 178 70 128 112 152 150 92 196 112 232 58 282 30'] },
+  integral: {
+    puntos: [[150, 18], [214, 40], [250, 96], [232, 160], [178, 194], [112, 190], [62, 150], [52, 88], [90, 36]],
+    lineas: ['M150 18 214 40 250 96 232 160 178 194 112 190 62 150 52 88 90 36Z', 'M150 18 232 160 62 150ZM214 40 178 194 52 88ZM250 96 112 190 90 36Z'],
+  },
+} as const;
+const { id } = Astro.props as { id: keyof typeof figuras };
+const f = figuras[id];
+---
+<svg class="constelacion" viewBox="0 0 300 212" aria-hidden="true" focusable="false">
+  {f.lineas.map((d, i) => <path d={d} pathLength="1" fill="none" stroke="var(--lila)" stroke-width={i ? 0.5 : 1.2} />)}
+  {id === 'integral' && <circle cx="151" cy="107" r="34" fill="var(--tinta)" stroke="var(--oro)" stroke-width="1.6" />}
+  {f.puntos.map(([x, y]) => <circle cx={x} cy={y} r="4" fill="var(--marfil)" />)}
+</svg>

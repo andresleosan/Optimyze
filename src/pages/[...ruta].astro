@@ -1,0 +1,35 @@
+---
+// Todas las páginas menos la portada: una por ruta e idioma, con la plantilla de su tipo.
+import '../estilos/pagina.css';
+import Catalogo from '../components/Catalogo.astro';
+import Contacto from '../components/Contacto.astro';
+import DatosEstructurados from '../components/DatosEstructurados.astro';
+import Nosotros from '../components/Nosotros.astro';
+import PaginaServicio from '../components/PaginaServicio.astro';
+import Paquetes from '../components/Paquetes.astro';
+import Preguntas from '../components/Preguntas.astro';
+import Privacidad from '../components/Privacidad.astro';
+import Universo from '../layouts/Universo.astro';
+import { escenaDe, urlPrivacidad } from '../lib/paginas';
+import { privacidad } from '../textos';
+import { rutas } from '../textos/rutas';
+import type { Idioma, Ruta } from '../textos/tipos';
+
+export function getStaticPaths() {
+  const camino = (url: string) => ({ ruta: url.replace(/^\/|\/$/g, '') });
+  return (['en', 'es'] as const).flatMap((idioma) => [
+    ...rutas.filter((r) => r.tipo !== 'inicio').map((r) => ({ params: camino(r.url[idioma]), props: { idioma, r } })),
+    { params: camino(urlPrivacidad[idioma]), props: { idioma, r: undefined } },
+  ]);
+}
+const { idioma, r } = Astro.props as { idioma: Idioma; r?: Ruta };
+const aviso = privacidad(idioma);
+const plantillas = { catalogo: Catalogo, area: PaginaServicio, servicio: PaginaServicio, paquetes: Paquetes, preguntas: Preguntas, nosotros: Nosotros, contacto: Contacto };
+const Plantilla = r && plantillas[r.tipo as keyof typeof plantillas];
+const fondos: Partial<Record<Ruta['tipo'], string>> = { catalogo: 'constelaciones', paquetes: 'constelaciones', nosotros: 'forja', contacto: 'agujero' };
+const escena = r?.area ? escenaDe(r) : { id: r && fondos[r.tipo], foco: -1 };
+---
+<Universo idioma={idioma} titulo={r?.titulo[idioma] ?? `${aviso.titulo} | Optimyze`} descripcion={r?.descripcion[idioma] ?? aviso.descripcion} url={r?.url ?? urlPrivacidad} astro={escena.id} foco={escena.foco}>
+  <DatosEstructurados slot="head" idioma={idioma} ruta={r} titulo={aviso.titulo} />
+  {r && Plantilla ? <Plantilla idioma={idioma} ruta={r} /> : <Privacidad idioma={idioma} />}
+</Universo>

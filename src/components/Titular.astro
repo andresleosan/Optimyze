@@ -1,0 +1,31 @@
+---
+// Primera pantalla de una página: migas, H1 en dos pesos, respuesta directa y acciones, al lado contrario del astro.
+import { letras, partir } from '../lib/paginas';
+import { comun } from '../textos';
+import { ruta } from '../textos/rutas';
+import type { Idioma } from '../textos/tipos';
+interface Props {
+  idioma: Idioma;
+  h1: string;
+  respuesta: string;
+  /** Páginas intermedias entre la portada y esta. */
+  migas?: { texto: string; href: string }[];
+  /** Nombre de esta página en las migas. */
+  aqui: string;
+}
+const { idioma, h1, respuesta, migas = [], aqui } = Astro.props;
+const { ui } = comun(idioma);
+const [fuerte, fino] = partir(h1);
+const tope = fuerte.length <= 12 ? 7.5 : fuerte.length <= 22 ? 5.5 : 4.25;
+---
+<header class="titular">
+  <nav class="migas" aria-label={ui.migas}>
+    <ol>
+      {[{ texto: ui.inicio, href: ruta('inicio').url[idioma] }, ...migas].map((m) => <li><a href={m.href}>{m.texto}</a></li>)}
+      <li aria-current="page">{aqui}</li>
+    </ol>
+  </nav>
+  <h1><span class="fuerte" style={`--n:${letras(fuerte)};--tope:${tope}rem`}>{fuerte}</span>{fino && <span class="fino">{fino}</span>}</h1>
+  <p class="respuesta">{respuesta}</p>
+  <slot />
+</header>

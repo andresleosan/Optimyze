@@ -1,0 +1,9 @@
+---
+// Preguntas en <details>: la respuesta está en el HTML y el buscador del navegador la encuentra aunque esté cerrada.
+import type { Pregunta } from '../textos/tipos';
+interface Props { lista: Pregunta[]; nivel?: 'h2' | 'h3' }
+const { lista, nivel: H = 'h3' } = Astro.props;
+---
+<div class="dudas">
+  {lista.map(({ p, r }) => <details><summary><H>{p}</H></summary><p>{r}</p></details>)}
+</div>

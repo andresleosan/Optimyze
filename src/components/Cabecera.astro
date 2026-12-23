@@ -1,40 +1,77 @@
 ---
-import { contenidos, idiomas, negocio } from '../contenido';
-import type { Idioma } from '../contenido/tipos';
-
-interface Props {
-  idioma: Idioma;
-  /** Destino de la marca: ancla de Inicio en portada, portada del idioma en el resto. */
-  marca: string;
-  /** Texto inicial de #progreso: lo reescribe pagina.ts al desplazarse. */
-  progreso: string;
-  enlaces: { href: string; texto: string }[];
-  contacto: string;
-  /** Página par en el otro idioma. */
-  idiomaHref: string;
-}
-const { idioma, marca, progreso, enlaces, contacto, idiomaHref } = Astro.props;
-const c = contenidos[idioma];
-const otro = idiomas[idioma === 'en' ? 'es' : 'en'];
+import { comun, idiomas } from '../textos';
+import { ruta } from '../textos/rutas';
+import type { EnIdiomas, Idioma } from '../textos/tipos';
+interface Props { idioma: Idioma; url: EnIdiomas<string> | false }
+const { idioma, url } = Astro.props;
+const { ui } = comun(idioma);
+const otro: Idioma = idioma === 'en' ? 'es' : 'en';
+const aqui = url ? url[idioma] : '';
+const inicio = ruta('inicio').url;
+const enlaces = (['servicios', 'paquetes', 'nosotros', 'preguntas', 'contacto'] as const).map((id) => {
+  const href = ruta(id).url[idioma];
+  // «page» en la propia página; «true» en el apartado que la contiene.
+  return { id, href, texto: ui[id], actual: aqui === href ? ('page' as const) : aqui.startsWith(href) ? ('true' as const) : undefined };
+});
 ---
-
 <header class="cabecera">
-  <a class="marca" href={marca} aria-label={c.ui.marcaVolver}>{negocio.nombre}</a>
-  <span id="progreso" data-de={c.ui.de}>{progreso}</span>
-  <nav aria-label={c.ui.secciones}>
+  <a class="marca" href={inicio[idioma]} aria-current={aqui === inicio[idioma] ? 'page' : undefined}>Optimyze</a>
+  {/* Un solo menú: en pantalla ancha va en línea; en estrecha es un popover nativo que abre sin JavaScript. */}
+  <nav id="menu" popover aria-label={ui.menu}>
+    <button class="cerrar" type="button" popovertarget="menu" popovertargetaction="hide"><span class="oculto">{ui.cerrarMenu}</span></button>
     <ul>
-      {
-        enlaces.map((e) => (
-          <li>
-            <a href={e.href}>{e.texto}</a>
-          </li>
-        ))
-      }
+      {enlaces.map((e) => <li><a class:list={{ actuar: e.id === 'contacto' }} href={e.href} aria-current={e.actual}>{e.texto}</a></li>)}
+      <li class="idioma"><a href={url ? url[otro] : inicio[otro]} hreflang={otro} lang={idiomas[otro].html}>{ui.otroIdioma}</a></li>
     </ul>
-    <a class="nav-contacto" href={contacto}>{c.contacto.menu}</a>
   </nav>
-  <div class="controles">
-    <a class="control" id="idioma" href={idiomaHref} lang={otro.html} hreflang={otro.hreflang}>{c.ui.otroIdioma}</a>
-    <button class="control" id="pausa" type="button" aria-pressed="false" hidden>{c.ui.pausar}</button>
-  </div>
+  <button id="pausa" type="button" hidden aria-pressed="false" data-pausar={ui.pausar} data-reanudar={ui.reanudar}><span class="oculto">{ui.pausar}</span></button>
+  <button class="abrir" type="button" popovertarget="menu"><span class="oculto">{ui.abrirMenu}</span></button>
 </header>
+
+<style>
+  .cabecera { position: fixed; inset: 0 0 auto; z-index: 10; height: var(--cabecera); display: flex; align-items: center; gap: 0.5rem clamp(0.5rem, 2vw, 1.75rem); padding: 0 var(--margen); background: var(--tinta) linear-gradient(rgb(5 6 12 / 0.7), transparent); }
+  /* En la portada con escena nada pasa por debajo: solo un velo para que se lea sobre los astros. */
+  :global(html:is([data-viaje='espera'], [data-viaje='vivo']) body:not([data-parada]):has(.escena)) .cabecera { background-color: transparent; }
+  /* Arriba del todo la página respira; al bajar, la cabecera se vuelve opaca. */
+  @supports (animation-timeline: scroll()) {
+    :global(body[data-parada]) .cabecera { animation: opaca linear both; animation-timeline: scroll(); animation-range: 0 40vh; }
+    @keyframes opaca { from { background-color: transparent; } }
+  }
+  .marca { margin-right: auto; font-weight: 800; font-stretch: 125%; font-size: 1.15rem; letter-spacing: -0.02em; text-decoration: none; padding: 0.6rem 0; }
+
+  button { flex: none; width: 2.75rem; height: 2.75rem; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--marfil); cursor: pointer; }
+  button[hidden] { display: none; }
+  button:hover { color: var(--oro); }
+  #pausa::before { content: ''; width: 0.8rem; height: 0.9rem; border-inline: 0.24rem solid; }
+  #pausa[aria-pressed='true']::before { width: 0; border-inline: 0; border-block: 0.5rem solid transparent; border-left: 0.85rem solid; margin-left: 0.15rem; height: 0; }
+  .abrir::before { content: ''; width: 1.6rem; height: 0.6rem; border-block: 2px solid; }
+
+  ul { list-style: none; margin: 0; padding: 0; }
+  nav a { text-decoration: none; }
+  nav a:hover { color: var(--oro); }
+  .idioma a { color: var(--marfil-2); }
+  nav [aria-current] { text-decoration: underline; text-decoration-color: var(--lila); text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
+  nav .actuar { color: var(--oro); }
+
+  @media (min-width: 58rem) {
+    nav { display: block; position: static; inset: auto; width: auto; height: auto; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit; }
+    ul { display: flex; gap: clamp(1rem, 2vw, 2rem); }
+    nav a { display: block; padding: 0.7rem 0; font-size: 0.95rem; font-weight: 500; }
+    .abrir, .cerrar { display: none; }
+  }
+  @media (max-width: 57.99rem) {
+    nav { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: calc(var(--cabecera) + 1rem) var(--margen) 2rem; background: var(--tinta); color: var(--marfil); overflow-y: auto; }
+    .cerrar { position: absolute; top: calc((var(--cabecera) - 2.75rem) / 2); right: var(--margen); }
+    .cerrar::before, .cerrar::after { content: ''; grid-area: 1 / 1; width: 1.6rem; height: 2px; background: currentColor; rotate: 45deg; }
+    .cerrar::after { rotate: -45deg; }
+    li { border-top: 1px solid var(--linea-fina); }
+    li a { display: block; padding: 0.85rem 0; font-size: clamp(1.5rem, 8vw, 2.4rem); font-weight: 700; font-stretch: 118%; line-height: 1.15; }
+    .idioma a { font-size: 1.15rem; font-weight: 400; font-stretch: 100%; }
+    /* Navegador sin popover: el menú queda debajo de la cabecera, siempre a la vista. */
+    @supports not selector(:popover-open) {
+      .cabecera { position: relative; height: auto; flex-wrap: wrap; }
+      nav { height: auto; order: 9; padding: 0 0 1rem; }
+      .abrir, .cerrar { display: none; }
+    }
+  }
+</style>

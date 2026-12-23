@@ -1,0 +1,50 @@
+---
+// Banco de pruebas de los astros. Solo existe en `pnpm dev`: /lab/?a=gigante&p=0.5&t=4&nivel=2
+---
+<!doctype html>
+<html lang="es">
+  <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Laboratorio</title>
+    <style is:global>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script>
+      import { Motor, type Astro } from './nucleo/motor';
+      const q = new URLSearchParams(location.search);
+      const n = (k: string, d: number) => Number(q.get(k) ?? d);
+      const modulos = import.meta.glob<{ astro: Astro }>('./astros/*.ts');
+      const motor = new Motor(document.querySelector('canvas')!, true);
+      motor.nivel = n('nivel', 2) as 0 | 1 | 2;
+      const vacia = { tomas: [{ p: 0, ojo: [0, 0, 30] }] } as const;
+      const nombre = q.get('a');
+      const carga = nombre ? modulos[`./astros/${nombre}.ts`] : null;
+      if (nombre && !carga) throw new Error(`no existe src/universo/astros/${nombre}.ts`);
+      const astro = carga ? (await carga()).astro : null;
+      const escenas = [null, astro, null];
+      const tomas = [vacia, astro ?? vacia, vacia];
+      const pintar = (p: number, t: number, vel = 0, foco = -1) => {
+        motor.redimensionar(innerWidth, innerHeight, devicePixelRatio);
+        const d = vel * 9;
+        motor.dibujar(escenas, tomas, { u: 2 + p, t, vel, desplazamiento: [0, 0, -d], polvo: [0, 0, -t * 2], foco, focoK: foco < 0 ? 0 : 1, luz: 1, rastro: 0 });
+        motor.gl.finish();
+      };
+      // foto(): espera a que todo compile y pinta. Devuelve los ms de un fotograma (orientativo: sin GPU manda la CPU).
+      Object.assign(window, {
+        foto: async (p: number, t: number, vel?: number, foco?: number) => {
+          pintar(p, t, vel, foco);
+          while (!motor.listo) { await new Promise((r) => setTimeout(r, 40)); pintar(p, t, vel, foco); }
+          const a = performance.now();
+          pintar(p, t, vel, foco);
+          motor.gl.readPixels(0, 0, 1, 1, motor.gl.RGBA, motor.gl.UNSIGNED_BYTE, new Uint8Array(4));
+          return performance.now() - a;
+        },
+      });
+      document.documentElement.dataset.lab = 'listo';
+      if (!q.has('quieto')) {
+        const ini = performance.now();
+        const bucle = () => { pintar(n('p', 0.5), n('t', 0) + (performance.now() - ini) / 1000, n('vel', 0), n('foco', -1)); requestAnimationFrame(bucle); };
+        bucle();
+      }
+    </script>
+  </body>
+</html>

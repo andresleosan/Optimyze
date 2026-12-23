@@ -1,0 +1,46 @@
+---
+import Cierre from './Cierre.astro';
+import Dudas from './Dudas.astro';
+import Titular from './Titular.astro';
+import { areas, paginasDe } from '../lib/paginas';
+import { comun, inicio, paginas, servicio } from '../textos';
+import { ruta, rutaFicha } from '../textos/rutas';
+import type { Idioma, Ruta } from '../textos/tipos';
+const { idioma, ruta: r } = Astro.props as { idioma: Idioma; ruta: Ruta };
+const { ui } = comun(idioma);
+const t = paginas(idioma).catalogo;
+const { final } = inicio(idioma);
+const ancla = (a: Ruta) => a.url[idioma].split('/').at(-2);
+---
+<article class="pagina" data-lado="derecha">
+  <Titular idioma={idioma} h1={r.h1[idioma]} respuesta={t.respuesta} aqui={ui.servicios}>
+    <ul class="indice">{areas.map((a) => <li><a href={`#${ancla(a)}`} data-directo>{servicio(idioma, a.id).menu}</a></li>)}</ul>
+  </Titular>
+
+  <div class="hoja">
+    {areas.map((a) => (
+      <section class="area" id={ancla(a)}>
+        <div class="presenta">
+          <h2><a href={a.url[idioma]}>{servicio(idioma, a.id).menu}</a></h2>
+          <p>{t.areas[a.id]}</p>
+        </div>
+        <ul>
+          {paginasDe(a.id).map((x) => {
+            const s = servicio(idioma, x.id);
+            return (
+              <li>
+                {x !== a && <h3><a href={x.url[idioma]}>{s.menu}</a></h3>}
+                {x.fichas.length > 1 || x === a ? <ul>{x.fichas.map((f) => <li><a href={rutaFicha(f.id, idioma)}>{s.fichas[f.id]!.nombre}</a></li>)}</ul> : <p>{s.resumen}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+    <section class="consultas">
+      <h2>{ui.preguntas}</h2>
+      <div><Dudas lista={t.preguntas} /><p><a class="enlace" href={ruta('paquetes').url[idioma]}>{ui.paquetes}</a></p></div>
+    </section>
+  </div>
+  <Cierre idioma={idioma} accion={final.accion} asunto={final.asunto} volver={{ texto: ui.volverViaje, href: ruta('inicio').url[idioma] }} />
+</article>

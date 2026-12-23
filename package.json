@@ -17,7 +17,7 @@
     "deploy": "PUBLIC_URL_VISTA_PREVIA=https://preview.optimyzejersey.pages.dev astro build && node scripts/check-release.mjs && wrangler pages deploy dist --project-name optimyzejersey --branch preview"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/mona-sans": "^5.3.1",
     "astro": "^7.4.12"
   },
   "devDependencies": {

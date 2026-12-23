@@ -1,0 +1,74 @@
+---
+import Cierre from './Cierre.astro';
+import Constelacion from './Constelacion.astro';
+import Dudas from './Dudas.astro';
+import Titular from './Titular.astro';
+import { cifras, correo } from '../lib/paginas';
+import { comun, inicio, paginas } from '../textos';
+import { libras, precios } from '../textos/negocio';
+import { ruta } from '../textos/rutas';
+import type { Idioma, Ruta } from '../textos/tipos';
+const { idioma, ruta: r } = Astro.props as { idioma: Idioma; ruta: Ruta };
+const { ui } = comun(idioma);
+const t = paginas(idioma).paquetes;
+const { final } = inicio(idioma);
+const l = (n: number) => libras(n, idioma);
+const { primero, segundo } = precios;
+const precio = {
+  primero: { cifra: l(primero.unico), unidad: ui.unPago, mas: '' },
+  segundo: { cifra: l(segundo.mes), unidad: ui.alMes, mas: `+ ${l(segundo.arranque)} ${ui.puestaEnMarcha}, ${ui.minimo}` },
+  integral: { cifra: '', unidad: ui.aConvenir, mas: '' },
+};
+const lista = (['primero', 'segundo', 'integral'] as const).map((id) => ({ id, ...t.lista[id], precio: precio[id] }));
+---
+<article class="pagina" data-lado="derecha">
+  <Titular idioma={idioma} h1={r.h1[idioma]} respuesta={t.respuesta} aqui={ui.paquetes} />
+
+  <div class="hoja">
+    <section class="rutas" aria-label={ui.paquetes}>
+      <ul>
+        {lista.map((p) => (
+          <li><a href={`#${p.id}`} data-directo>
+            <Constelacion id={p.id} />
+            <span class="nombre">{p.nombre}</span>
+            <span class="que">{p.descriptivo}</span>
+            <span class="cuanto">{p.precio.cifra && <b>{p.precio.cifra}</b>} {p.precio.unidad}{p.precio.mas && <small>{p.precio.mas}</small>}</span>
+          </a></li>
+        ))}
+      </ul>
+      <p class="nota">{t.impuestos}</p>
+    </section>
+
+    {lista.map((p) => (
+      <section class={`paquete ${p.id}`} id={p.id}>
+        <h2>{p.nombre} <span class="fino">{p.descriptivo}</span></h2>
+        <div class="importe">
+          <p class="cifra">{p.precio.cifra && <b>{p.precio.cifra}</b>} {p.precio.unidad}</p>
+          {p.precio.mas && <p class="mas">{p.precio.mas}</p>}
+          <h3>{ui.condiciones}</h3>
+          <ul>{p.condiciones.map((x) => <li>{x}</li>)}</ul>
+          <p><a class="boton" href={correo(p.asunto)}>{p.accion}</a></p>
+          <Constelacion id={p.id} />
+        </div>
+        <div class="alcance">
+          <p class="voz">{p.paraQuien}</p>
+          <div class="resultado"><h3>{ui.incluye}</h3><ul>{p.incluye.map((x) => <li>{x}</li>)}</ul></div>
+          <div class="fuera"><h3>{ui.noIncluye}</h3><ul>{p.noIncluye.map((x) => <li>{x}</li>)}</ul></div>
+          {p.id === 'integral' && <div class="empezar"><h3>{t.empezar.titulo}</h3><p>{t.empezar.texto}</p></div>}
+        </div>
+      </section>
+    ))}
+
+    <section class="suelto">
+      <h2 id="tarifas">{t.suelto.titulo}</h2>
+      <p>{cifras(t.suelto.texto).map((y, i) => (i % 2 ? <b>{y}</b> : y))}</p>
+      <table aria-labelledby="tarifas"><tbody>{t.suelto.filas.map((f) => <tr><th scope="row">{f.concepto}</th><td>{f.precio}</td></tr>)}</tbody></table>
+    </section>
+
+    <section class="consultas">
+      <h2>{ui.preguntas}</h2>
+      <div><Dudas lista={t.preguntas} /><p><a class="enlace" href={ruta('servicios').url[idioma]}>{ui.verTodos}</a></p></div>
+    </section>
+  </div>
+  <Cierre idioma={idioma} accion={final.accion} asunto={final.asunto} volver={{ texto: ui.volverViaje, href: `${ruta('inicio').url[idioma]}#paquetes` }} />
+</article>

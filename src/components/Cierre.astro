@@ -1,0 +1,15 @@
+---
+// Final de página: la hoja termina, se vuelve a ver el espacio y queda una sola cosa que hacer.
+import { correo } from '../lib/paginas';
+import { comun } from '../textos';
+import type { Idioma } from '../textos/tipos';
+interface Props { idioma: Idioma; accion: string; asunto: string; volver?: { texto: string; href: string } }
+const { idioma, accion, asunto, volver } = Astro.props;
+---
+<section class="cierre">
+  <h2>{accion}</h2>
+  <p class="acciones">
+    <a class="boton" href={correo(asunto)}>{comun(idioma).ui.escribir}</a>
+    {volver && <a class="boton fino" href={volver.href}>{volver.texto}</a>}
+  </p>
+</section>

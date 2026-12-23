@@ -1,0 +1,88 @@
+---
+// Página de un área o de un servicio. Todo sale de rutas.ts, escenas.ts y el texto de src/textos/<idioma>/<id>.ts.
+import Cierre from './Cierre.astro';
+import Dudas from './Dudas.astro';
+import Titular from './Titular.astro';
+import { cifras, correo, escenaDe, paginasDe, vuelta } from '../lib/paginas';
+import { comun, servicio } from '../textos';
+import { ruta } from '../textos/rutas';
+import type { Idioma, Ruta } from '../textos/tipos';
+
+interface Props { idioma: Idioma; ruta: Ruta }
+const { idioma, ruta: r } = Astro.props;
+const { ui } = comun(idioma);
+const t = servicio(idioma, r.id);
+const menu = (id: string) => servicio(idioma, id).menu;
+const area = r.tipo === 'servicio' ? ruta(r.area!) : null;
+const fichas = r.fichas.map((f) => ({ ...t.fichas[f.id]!, ancla: f.ancla[idioma] }));
+const varias = fichas.length > 1;
+const partes = (nombre: string) => { const i = nombre.indexOf(':') + 1; return i ? [nombre.slice(0, i), nombre.slice(i)] : [nombre, '']; };
+// Del área, sus otras páginas; después, las que rutas.ts recomienda.
+const relacionadas = [...new Set([...(area ? [] : paginasDe(r.id).map((x) => x.id)), ...r.enlaces])].filter((id) => id !== r.id).map(ruta);
+const deServicio = relacionadas.filter((x) => x.area);
+---
+<article class="pagina" data-lado={escenaDe(r).lado}>
+  <Titular idioma={idioma} h1={r.h1[idioma]} respuesta={t.respuesta} aqui={t.menu}
+    migas={[{ texto: ui.servicios, href: ruta('servicios').url[idioma] }, ...(area ? [{ texto: menu(area.id), href: area.url[idioma] }] : [])]}>
+    <p class="acciones"><a class="boton" href={correo(t.asunto)}>{t.accion}</a><a class="boton fino" href={vuelta(r, idioma)}>{ui.volverViaje}</a></p>
+    {varias && <ul class="indice">{fichas.map((f) => <li><a href={`#${f.ancla}`} data-directo>{f.corto}</a></li>)}</ul>}
+  </Titular>
+
+  <div class="hoja">
+    {fichas.map((f) => {
+      const [fuerte, fino] = partes(f.nombre);
+      return (
+        <section class="ficha" id={f.ancla}>
+          <h2>{fuerte}{fino && <span class="fino">{fino}</span>}</h2>
+          {f.enDesarrollo && <p class="estado">{ui.enDesarrollo}</p>}
+          <div class="relato">
+            <h3>{ui.problema}</h3>
+            <p class="voz">{f.problema}</p>
+            <h3>{ui.hacemos}</h3>
+            <p>{f.hacemos}</p>
+            {f.nota && <p class="nota">{f.nota}</p>}
+          </div>
+          <div class="resultado">
+            <h3>{ui.recibes}</h3>
+            <ul>{f.recibes.map((x) => <li>{x}</li>)}</ul>
+            <h3>{ui.medimos}</h3>
+            <p>{f.medimos}</p>
+            {varias && !f.enDesarrollo && <p class="pedir"><a href={correo(f.nombre)}>{ui.escribir}<span class="oculto">: {f.nombre}</span></a></p>}
+          </div>
+        </section>
+      );
+    })}
+
+    <section class="precio">
+      <h2>{t.precio.titulo}</h2>
+      <div>
+        {t.precio.parrafos.map((x) => <p>{cifras(x).map((y, i) => (i % 2 ? <b>{y}</b> : y))}</p>)}
+        <p><a class="enlace" href={ruta('paquetes').url[idioma]}>{ui.paquetes}</a></p>
+      </div>
+    </section>
+
+    <section class="como">
+      <h2>{t.como.titulo}</h2>
+      <ol class="trayecto" style={`--pasos:${t.como.pasos.length}`}>{t.como.pasos.map((x) => <li><h3>{x.nombre}</h3><p>{x.texto}</p></li>)}</ol>
+    </section>
+
+    <aside class="ejemplo">
+      <p class="aviso-ejemplo"><strong>{ui.ejemplo}.</strong> {ui.notaEjemplo}</p>
+      <h2>{t.ejemplo.titulo}</h2>
+      <div>{t.ejemplo.parrafos.map((x) => <p>{x}</p>)}</div>
+    </aside>
+
+    <section class="consultas">
+      <h2>{ui.preguntas}</h2>
+      <Dudas lista={t.preguntas} />
+    </section>
+
+    <section class="tambien">
+      <h2>{ui.tambien}</h2>
+      <ul>{deServicio.map((x) => <li><a href={x.url[idioma]}>{menu(x.id)}</a><p>{servicio(idioma, x.id).resumen}</p></li>)}</ul>
+      <p><a class="enlace" href={ruta('servicios').url[idioma]}>{ui.verTodos}</a></p>
+    </section>
+  </div>
+
+  <Cierre idioma={idioma} accion={t.accion} asunto={t.asunto} volver={{ texto: ui.volverViaje, href: vuelta(r, idioma) }} />
+</article>

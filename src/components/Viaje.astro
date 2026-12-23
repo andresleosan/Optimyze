@@ -1,0 +1,114 @@
+---
+// La portada: las 13 escenas del viaje. El orden y la duración salen de src/textos/escenas.ts; el dibujo, de src/universo/.
+import '../estilos/viaje.css';
+import Universo from '../layouts/Universo.astro';
+import DatosEstructurados from './DatosEstructurados.astro';
+import { comun, inicio, paginas, servicio } from '../textos';
+import { escenas } from '../textos/escenas';
+import { libras, negocio, precios } from '../textos/negocio';
+import { ruta, rutaFicha, rutas } from '../textos/rutas';
+import type { Idioma } from '../textos/tipos';
+
+const { idioma } = Astro.props as { idioma: Idioma };
+const r = ruta('inicio');
+const t = inicio(idioma);
+const { ui } = comun(idioma);
+const paquetes = paginas(idioma).paquetes.lista;
+/** Letras de la palabra más larga: con eso el título llena el ancho sin salirse. */
+const n = (texto: string) => Math.max(...texto.split(/\s+/).map((p) => p.length));
+/** Líneas que ocupa el texto en un móvil: con eso el título se coloca justo encima. */
+const lineas = (texto: string) => Math.ceil(texto.length / 38);
+const ficha = (id: string) => servicio(idioma, rutas.find((x) => x.fichas.some((f) => f.id === id))!.id).fichas[id]!;
+const alto = Object.fromEntries(escenas.map((e) => [e.id, e.alto]));
+const conServicios = escenas.filter((e) => 'fichas' in e);
+const correo = (asunto: string) => `mailto:${negocio.correo}?subject=${encodeURIComponent(asunto)}`;
+// Rótulos sobre las partículas: posición en pantalla (ancho y vertical), ventana de avance (p) en que se leen y peso de la
+// letra, que crece con la presión: la primera consulta pesa 200; el último descuido, 900.
+const rotulos = [
+  { x: 16, y: 46, xv: 34, yv: 56, de: 0.04, a: 0.16, w: 200 }, { x: 80, y: 23, xv: 64, yv: 64, de: 0.12, a: 0.25, w: 320 }, { x: 18, y: 72, xv: 38, yv: 72, de: 0.2, a: 0.34, w: 460 },
+  { x: 25, y: 86, xv: 50, yv: 56, de: 0.355, a: 0.44, w: 620 }, { x: 73, y: 82, xv: 50, yv: 64, de: 0.39, a: 0.475, w: 760 }, { x: 74, y: 17, xv: 50, yv: 72, de: 0.425, a: 0.497, w: 900 },
+];
+const l = (n: number) => libras(n, idioma);
+const precio = {
+  primero: { cifra: l(precios.primero.unico), detalle: ui.unPago },
+  segundo: { cifra: `${l(precios.segundo.mes)} ${ui.alMes}`, detalle: `+ ${l(precios.segundo.arranque)} ${ui.puestaEnMarcha} · ${ui.minimo}` },
+  integral: { cifra: ui.aConvenir, detalle: '' },
+};
+const urlPaquetes = ruta('paquetes').url[idioma];
+---
+
+<Universo idioma={idioma} titulo={r.titulo[idioma]} descripcion={r.descripcion[idioma]} url={r.url}>
+  <DatosEstructurados slot="head" idioma={idioma} ruta={r} />
+
+  <section class="escena portal" id="inicio" data-parada="portal" data-lado="centro" style={`--alto:${alto.portal}`}>
+    <div class="fondo">
+      <h1>
+        <span class="titular"><span class="oculto">Optimyze.</span><span aria-hidden="true"><span class="o" data-anillo>O</span>ptimyze</span></span>
+        <span class="linea">{r.h1[idioma]}</span>
+      </h1>
+    </div>
+    <div class="frente">
+      <p class="apunte">{t.portada.texto}</p>
+      <p class="acciones"><a class="boton" href={ruta('servicios').url[idioma]}>{t.portada.accion}</a><a class="boton fino" href="#faro">{t.portada.bajar}</a></p>
+    </div>
+  </section>
+
+  <section class="escena horizonte" id="faro" data-parada="horizonte" data-lado="centro" style={`--alto:${alto.horizonte}`}>
+    <div class="fondo"><h2 class="titular" style={`--n:${n(t.horizonte.titular)}`}>{t.horizonte.titular}</h2></div>
+  </section>
+
+  <section class="escena demanda" id="demanda" data-parada="demanda" data-lado="centro" style={`--alto:${alto.demanda}`}>
+    <div class="frente">
+      <ul class="rotulos">
+        {[...t.demanda.llegan, ...t.demanda.saturan].map((texto, i) => <li class={i > 2 ? 'mal' : undefined} data-de style={Object.entries(rotulos[i]!).map(([k, v]) => `--${k}:${v}`).join(';')}>{texto}</li>)}
+      </ul>
+      <h2 class="oculto">{t.demanda.titulo}</h2>
+      <p class="titular" style={`--n:${n(t.demanda.orden)}`}>{t.demanda.orden}</p>
+      <p class="apunte">{t.demanda.texto}</p>
+    </div>
+  </section>
+
+  {conServicios.map((e) => {
+    const x = t.escenas[e.id as keyof typeof t.escenas], pagina = ruta(e.pagina);
+    return (
+      <section class={`escena ${e.id}`} id={pagina.url[idioma].split('/').at(-2)} data-parada={e.id} data-lado={e.lado} style={`--alto:${e.alto};--filas:${Math.ceil(e.fichas.length / 2)};--lineas:${lineas(x.texto)}`}>
+        <div class="fondo"><h2><span class="titular" style={`--n:${n(x.titular)};--t:${x.titular.length}`}>{x.titular}</span> <span class="linea">{x.linea}</span></h2></div>
+        <div class="frente">
+          <h3 class="rotulo"><a href={pagina.url[idioma]}>{servicio(idioma, e.pagina).menu}</a>{'tambien' in e && <> · <a href={ruta(e.tambien).url[idioma]}>{servicio(idioma, e.tambien).menu}</a></>}</h3>
+          <p class="apunte">{x.texto}</p>
+          <ul class="servicios">
+            {e.fichas.map((id, i) => <li><a href={rutaFicha(id, idioma)} data-foco={i}>{ficha(id).corto}</a></li>)}
+          </ul>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="escena forja" id="futuro" data-parada="forja" data-lado="derecha" style={`--alto:${alto.forja};--filas:3;--lineas:${lineas(t.forja.texto)}`}>
+    <div class="fondo"><h2><span class="titular" style={`--n:${n(t.forja.titular)};--t:${t.forja.titular.length}`}>{t.forja.titular}</span> <span class="linea">{t.forja.linea}</span></h2></div>
+    <div class="frente">
+      <p class="apunte">{t.forja.texto}</p>
+      <ul class="servicios">{t.forja.posibilidades.map((x, i) => <li><a href={`${ruta('nosotros').url[idioma]}#${idioma === 'en' ? 'research' : 'investigacion'}`} data-foco={i}>{x.nombre}</a></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="escena constelaciones" id="paquetes" data-parada="constelaciones" data-lado="centro" style={`--alto:${alto.constelaciones}`}>
+    <div class="fondo"><h2><span class="titular" style={`--n:${n(t.paquetes.titular)};--t:${t.paquetes.titular.length}`}>{t.paquetes.titular}</span> <span class="linea">{t.paquetes.linea}</span></h2></div>
+    <div class="frente">
+      <ul class="paquetes">
+        {(['primero', 'segundo', 'integral'] as const).map((id, i) => (
+          <li><a href={`${urlPaquetes}#${id}`} data-foco={i}><span class="nombre">{paquetes[id].nombre}</span> <span class="que">{paquetes[id].descriptivo}</span> <span class="precio">{precio[id].cifra} <small>{precio[id].detalle}</small></span> <span class="quien">{paquetes[id].paraQuien}</span></a></li>
+        ))}
+      </ul>
+      <p class="acciones"><a class="boton fino" href={urlPaquetes}>{t.paquetes.comparar}</a></p>
+    </div>
+  </section>
+
+  <section class="escena agujero" id="final" data-parada="agujero" data-lado="centro" style={`--alto:${alto.agujero}`}>
+    <div class="frente">
+      <h2><span class="titular" style={`--t:${t.final.titular.length}`}>{t.final.titular}</span> <span class="linea">{t.final.linea}</span></h2>
+      <p class="apunte">{t.final.texto}</p>
+      <p class="acciones"><a class="boton" href={correo(t.final.asunto)}>{t.final.accion}</a><a class="boton fino" href={urlPaquetes}>{ui.paquetes}</a></p>
+    </div>
+  </section>
+</Universo>
