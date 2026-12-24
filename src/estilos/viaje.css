@@ -82,6 +82,11 @@
   }
 }
 
+/* En ventanas medianas las lunas de «Solo tú» quedan más cerca del título. */
+@media (min-height: 32.5em) and (min-width: 48rem) and (max-width: 80rem) {
+  html:is([data-viaje='espera'], [data-viaje='vivo']) .escena.gigante:not([data-lado='centro']) .titular { font-size: min(calc(53vw / (var(--t, 10) * 0.69)), 19svh); }
+}
+
 @media (prefers-reduced-motion: no-preference) and (min-height: 32.5em) {
   html:not([data-pausa]):is([data-viaje='espera'], [data-viaje='vivo']) {
     /* El título llega desde el fondo y la cámara lo atraviesa al salir. */
@@ -109,6 +114,7 @@ html[data-viaje] .escena .frente:focus-within { opacity: 1 !important; }
 /* El anillo del agujero negro es la «O». Cuando se aleja, la letra vuelve a su sitio. */
 html[data-viaje='vivo'] .portal .o { color: rgb(243 239 230 / clamp(0, calc((var(--p, 0) - 0.3) * 4), 1)); transition: color 0.9s; }
 .portal .linea { max-width: 26ch; }
+@media (max-width: 47.99rem) and (min-height: 32.5em) { html:is([data-viaje='espera'], [data-viaje='vivo']) .portal .linea { margin-top: 1.5em !important; } } /* fuera del resplandor del anillo */
 html:is([data-viaje='espera'], [data-viaje='vivo']) .portal .fondo { justify-content: center; padding-bottom: 32svh; }
 .portal .apunte { max-width: 46ch; margin: 0 0 1.4rem; }
 
@@ -121,32 +127,103 @@ html:is([data-viaje='espera'], [data-viaje='vivo']) .horizonte .titular { font-s
   html:not([data-pausa]):is([data-viaje='espera'], [data-viaje='vivo']) .escena.horizonte .titular { transform: translateY(calc((1 - clamp(0, (var(--p, 0) + 0.2) / 0.42, 1)) * 32vh - var(--s) * 10vh)) scale(calc(1 + 0.2 * clamp(0, var(--p, 0), 1) + 0.5 * var(--s))); }
 }
 
-/* --- 2 · Demanda: rótulos sueltos en ventanas de --p --- */
+/* --- 2 · Demanda: cada texto en su ventana de --p, con el mundo en el centro (rótulos) o a la derecha (momentos) --- */
 .rotulos { list-style: none; margin: 1.5rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
-.rotulos li { font-size: 1.5rem; font-weight: var(--w, 500); font-stretch: 125%; letter-spacing: -0.015em; color: var(--oro); }
-.rotulos .mal { color: #ff8d72; }
+.rotulos > * { font-size: 1.5rem; font-weight: var(--w, 500); font-stretch: 125%; line-height: 1.05; letter-spacing: -0.02em; color: var(--oro); }
+.rotulos .mal { color: #ff9a80; }
+.leyenda { display: none; } /* sin la escena no hay nada que señalar */
+.climax > * { color: var(--marfil); font-size: clamp(1.6rem, 4vw, 3rem); }
+.condicion, .orden, .falta { margin-top: 2.5rem; }
+.demanda .momento .titular { margin: 0; font-size: clamp(1.7rem, 4.5vw, 3.2rem); line-height: 1; }
+.demanda .frase { margin: 0.7rem 0 1rem; max-width: 34ch; font-size: clamp(1.15rem, 2vw, 1.6rem); font-weight: 380; font-stretch: 108%; line-height: 1.3; text-wrap: balance; }
+.orden .apunte { max-width: 62ch; }
+/* Las tres condiciones: estrella, Júpiter y Luna. Se van encendiendo en orden; al quitar una, su astro queda hueco. */
+.cuerpos { display: flex; align-items: center; gap: 0.7em; margin-bottom: 1em; font-size: clamp(1rem, min(2.4svh, 4vw), 1.7rem); }
+.demanda i { flex: none; width: 1.15em; height: 1.15em; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(243 239 230 / 0.45); }
+.demanda i.jupiter { width: 1.5em; height: 1.5em; }
+.demanda i.luna { width: 0.85em; height: 0.85em; }
+.demanda .sol.hay { background: radial-gradient(circle, #fff6de 30%, var(--oro) 72%); box-shadow: 0 0 1.1rem 0.15rem rgb(255 198 107 / 0.6); }
+.demanda .jupiter.hay { background: linear-gradient(170deg, #f0d3ae 18%, #b8744a 19% 30%, #edd0a9 31% 47%, #a5603b 48% 59%, #e4b98a 60% 78%, #90563a 79%); box-shadow: none; }
+.demanda .luna.hay { background: radial-gradient(circle at 34% 32%, #f1efea, #98969a 75%); box-shadow: none; }
+.quitar { display: grid; gap: 1rem; margin: 1rem 0 1.5rem; }
+.quitar p { margin: 0; max-width: 46ch; }
+.quitar :is(button, .pista) { display: none; }
+.cuerpos b { display: none; }
+.falta .nota { margin: 0.9rem 0 0; max-width: 52ch; font-size: 1rem; line-height: 1.45; color: #c9c8d6; }
+.nota a { color: var(--marfil); }
+.nota a:hover { color: var(--oro); }
 @media (min-height: 32.5em) {
-  html:is([data-viaje='espera'], [data-viaje='vivo']) {
-    & .demanda .rotulos { position: absolute; inset: 0; margin: 0; display: block; }
-    & .demanda .rotulos li { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); translate: -50% -50%; font-size: clamp(1.5rem, 3vw, 3.4rem); line-height: 1; white-space: nowrap; text-shadow: 0 0 0.9em #05060c, 0 0 0.25em #05060c; }
-    & .demanda [data-de] { opacity: min(clamp(0, calc((var(--p, 0) - var(--de)) * 28), 1), clamp(0, calc((var(--a) - var(--p, 0)) * 28), 1)); }
-    /* Al final la empresa ordenada queda a la izquierda y el texto, a la derecha. */
-    & .escena.demanda[data-lado] .frente { align-items: flex-end; text-align: left; }
-    & .demanda .frente > :is(.titular, .apunte) { width: min(36rem, 34vw); max-width: none; margin-left: auto; }
-    & .demanda .titular { font-size: min(calc(34vw / (var(--n) * 0.7)), 15svh, 7.5rem); margin-block: 0 0.35em; opacity: clamp(0, calc((var(--p, 0) - 0.84) * 14), 1); }
-    & .demanda .apunte { margin-bottom: 4vh; opacity: clamp(0, calc((var(--p, 0) - 0.87) * 16), 1); }
-    & .demanda .frente::before { content: ''; position: absolute; z-index: -1; inset: 10% 0 0 auto; width: 56vw; background: radial-gradient(70% 60% at 70% 60%, rgb(4 5 10 / 0.94), rgb(4 5 10 / 0.8) 55%, transparent); opacity: clamp(0, calc((var(--p, 0) - 0.84) * 14), 1); pointer-events: none; }
+  html:is([data-viaje='espera'], [data-viaje='vivo']) .demanda {
+    & [data-de] { opacity: min(clamp(0, calc((var(--p, 0) - var(--de)) * 70), 1), clamp(0, calc((var(--a) - var(--p, 0)) * 70), 1)); pointer-events: none; }
+    & .rotulos { position: absolute; inset: 0; margin: 0; display: block; pointer-events: none; }
+    /* Una palabra por línea. Lo que se pierde añade su adjetivo encima (inglés) o debajo (español) y la palabra no se mueve. */
+    & .rotulos > * { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); translate: -50% -50%; width: min-content; text-align: center; font-size: clamp(1.8rem, min(4.1vw, 8svh), 4.6rem); line-height: 1; text-shadow: 0 0 0.12em rgb(5 6 12 / 0.9), 0 0 0.4em rgb(5 6 12 / 0.85), 0 0 1.1em rgb(5 6 12 / 0.8); }
+    & .mal { translate: -50% -25%; }
+    &:lang(en) .mal { translate: -50% -75%; }
+    & :is(.leyenda, .climax) > * { width: max-content; max-width: 90vw; text-wrap: balance; }
+    & .leyenda > * { color: var(--marfil); }
+    & .voz > * { font-size: clamp(1.3rem, min(2.7vw, 5.4svh), 3.1rem); font-stretch: 112%; line-height: 1.15; letter-spacing: -0.01em; }
+
+    & .momento { position: absolute; left: var(--margen); bottom: clamp(1.5rem, 9svh, 6rem); width: min(60rem, 52vw); margin: 0; text-align: left; isolation: isolate; }
+    /* Velo suave: se lee aunque pase una chispa por detrás. */
+    & .momento::before { content: ''; position: absolute; z-index: -1; inset: -11rem -9rem -8rem calc(-1 * var(--margen)); background: radial-gradient(74% 58% at 26% 58%, rgb(4 5 10 / 0.9), rgb(4 5 10 / 0.76) 58%, transparent); }
+    & .momento .titular { font-size: min(5.1vw, 11svh, 6.2rem); }
+    & :is(.orden, .falta) .titular { font-size: min(4.6vw, 9svh, 5.2rem); }
+    & .momento .frase { margin: 0.7em 0 0; font-size: clamp(1.15rem, min(2.1vw, 3.8svh), 2.1rem); }
+    & .condicion .frase { min-height: 3lh; } /* las tres a la misma altura: solo cambia el texto y se enciende otro astro */
+    & .orden { width: min(38rem, 44vw); }
+    & .orden .apunte { max-width: none; margin: 0.9rem 0 0; font-size: clamp(1rem, 2.6svh, 1.3rem); line-height: 1.5; color: #d3d2dc; }
+
+    & .falta { width: min(44rem, 50vw); }
+    & .falta[data-ve] { pointer-events: auto; }
+    & .quitar { position: relative; display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.3rem 0 1.4rem; padding-bottom: calc(var(--hueco) + 0.9rem); --hueco: 5.2rem; }
+    & .quitar strong { display: none; }
+    & .falta .acciones { justify-content: flex-start; margin: 0; }
+    & .cuerpos b { display: inline; margin-left: 0.3em; font-size: clamp(1rem, min(1.35vw, 2.4svh), 1.35rem); font-weight: 560; color: var(--oro); }
+    & .quitar button {
+      display: inline-flex; align-items: center; gap: 0.65rem; min-height: 2.75rem; padding: 0.5rem 1.1rem 0.5rem 0.85rem; border: 1px solid rgb(243 239 230 / 0.4); border-radius: 999px;
+      background: rgb(5 6 12 / 0.75); color: var(--marfil); font: inherit; font-size: 1rem; font-weight: 520; line-height: 1.2; text-align: left; cursor: pointer; touch-action: manipulation; transition: color 0.25s, border-color 0.25s;
+    }
+    & .quitar button[data-encendido] { color: #ffb09b; border-color: #ff9a80; }
+    & .quitar button[data-encendido] i { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+    & .quitar button[aria-pressed='true'] { background: #3a1812; }
+    /* El síntoma sale siempre en el mismo hueco, bajo los tres botones. */
+    & .quitar p { position: absolute; inset: auto 0 0; display: flex; align-items: flex-start; height: var(--hueco); max-width: none; text-wrap: pretty; font-size: 1.25rem; line-height: 1.35; font-weight: 420; opacity: 0; pointer-events: none; }
+    & .quitar [data-encendido] ~ p, & .quitar:not(:has([data-encendido])) .pista { opacity: 1; transition: opacity 0.3s; } /* el que se va lo hace de golpe: dos frases no se pisan */
   }
 }
-
-/* Poca altura en pantalla ancha: columna más ancha y letra algo menor, para que quepa entero bajo la cabecera. */
-@media (min-height: 32.5em) and (max-height: 45em) and (min-width: 48rem) {
+@media (min-height: 40em) and (min-width: 72rem) and (orientation: landscape) {
+  html:is([data-viaje='espera'], [data-viaje='vivo']) .demanda .quitar { --hueco: 4rem; & p { font-size: 1.45rem; } }
+}
+/* Pantalla vertical, igual que la cámara: el mundo arriba, los momentos en el tercio de abajo. */
+@media (min-height: 32.5em) and (orientation: portrait) {
   html:is([data-viaje='espera'], [data-viaje='vivo']) .demanda {
-    & .frente > :is(.titular, .apunte) { width: min(40rem, 47vw); }
-    & .titular { font-size: min(calc(40vw / (var(--n) * 0.7)), 10svh); }
-    & .apunte { font-size: 0.95rem; line-height: 1.42; margin-bottom: 0; }
-    & .frente::before { width: 70vw; }
+    & .rotulos > * { left: calc(var(--xv) * 1%); top: calc(var(--yv) * 1%); font-size: min(9.4vw, 6.2svh); }
+    & .voz > * { font-size: min(6.4vw, 4svh); }
+    & .momento { right: var(--margen); bottom: clamp(1rem, 3svh, 3rem); width: auto; }
+    & .momento::before { inset: -5.5rem calc(-1 * var(--margen)) -4rem; background: linear-gradient(transparent, rgb(4 5 10 / 0.72) 5rem, rgb(4 5 10 / 0.9) 9rem); }
+    & .momento .titular { font-size: min(8.7vw, 6svh); }
+    & .momento .frase { font-size: clamp(1.05rem, min(5vw, 2.9svh), 2rem); }
+    & .orden .frase { font-size: clamp(1rem, min(4.6vw, 2.4svh), 1.7rem); }
+    & .orden .apunte { margin-top: 0.6rem; font-size: clamp(1rem, 2.2svh, 1.3rem); line-height: 1.45; }
+    & .quitar { gap: 0.45rem; margin: 0.8rem 0 0.7rem; padding-bottom: calc(var(--hueco) + 0.5rem); --hueco: 4.2rem; }
+    & .quitar button { padding-inline: 0.7rem 0.9rem; font-size: 0.95rem; }
+    & .quitar p { font-size: 1.05rem; line-height: 1.3; }
+    & .falta .nota { margin-top: 0.7rem; font-size: 0.875rem; line-height: 1.38; }
   }
+}
+/* Móvil bajo: dos botones por fila, para no tapar el mundo. */
+@media (min-height: 32.5em) and (max-height: 45em) and (orientation: portrait) {
+  html:is([data-viaje='espera'], [data-viaje='vivo']) .demanda .quitar button { gap: 0.4rem; padding-inline: 0.55rem 0.7rem; font-size: 0.875rem; }
+  html:is([data-viaje='espera'], [data-viaje='vivo']) .demanda .quitar { gap: 0.4rem; margin-block: 0.7rem 0.5rem; }
+}
+/* Letra muy grande en un móvil: el síntoma ocupa cuatro líneas. */
+@media (min-height: 32.5em) and (max-width: 19em) {
+  html:is([data-viaje='espera'], [data-viaje='vivo']) .demanda .quitar { --hueco: 5.6rem; }
+}
+/* Movimiento reducido: el recorrido no se acorta tanto como en las demás, porque aquí se leen diez momentos. */
+@media (prefers-reduced-motion: reduce) and (min-height: 32.5em) {
+  html:is([data-viaje='espera'], [data-viaje='vivo']) .escena.demanda { height: calc((var(--alto) * 0.8 + 1) * 100svh); }
 }
 
 /* --- 11 · Paquetes --- */
@@ -210,14 +287,6 @@ html:is([data-viaje='espera'], [data-viaje='vivo']) .constelaciones .linea { fon
     & .servicios a { min-height: var(--fila); padding-block: 0.2rem; align-items: center; }
     & .escena .linea { font-size: 1.15rem !important; margin-top: 0.3em; line-height: 1.2; }
     & .escena .frente { padding-bottom: 1.1rem; }
-  }
-  html:is([data-viaje='espera'], [data-viaje='vivo']) {
-    & .demanda .rotulos li { left: calc(var(--xv) * 1%); top: calc(var(--yv) * 1%); font-size: min(1.6rem, 6.2vw); }
-    & .demanda .frente > :is(.titular, .apunte) { width: auto; margin-inline: 0; }
-    & .demanda .titular { font-size: min(13vw, 6.6svh); }
-    & .demanda .apunte { margin-bottom: 0.6rem; }
-    & .escena.demanda[data-lado] .frente { align-items: stretch; }
-    & .demanda .frente::before { inset: auto 0 0; width: 100%; height: 64svh; background: linear-gradient(transparent, rgb(4 5 10 / 0.72) 5rem, rgb(4 5 10 / 0.86)); }
   }
   .servicios { gap: 0 1.1rem; margin-bottom: 0.9rem; }
   .servicios a { font-size: 0.875rem; gap: 0.5rem; }

@@ -242,6 +242,7 @@ export class Motor {
   preparar(astro: Astro) {
     if (this.preparados.has(astro)) return;
     this.preparados.add(astro);
+    this.k.comunes.uCalidad = this.nivel; // hay astros con versión propia para el nivel bajo
     astro.preparar(this.k);
     if (astro.adelantar) this.porHornear.add(astro);
   }

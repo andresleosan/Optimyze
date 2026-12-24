@@ -45,22 +45,23 @@ test.describe('destellos generales de la escena', () => {
     return page.locator(`html[data-escena="${id}"][data-listo]`).count();
   }, { timeout: 45_000 }).toBe(1);
 
-  for (const [ritmo, velocidad] of [['deprisa', 0.35], ['a paso ligero', 0.175]] as const) {
-    test(`cruzar la rotura y la vuelta de la demanda ${ritmo}`, async ({ page }) => {
+  // La avalancha, y de la estrella a las ciudades: deprisa y a paso ligero.
+  for (const [tramo, desde, hasta] of [['la avalancha', 0.17, 0.48], ['las tres condiciones', 0.46, 0.85]] as const) for (const [ritmo, velocidad] of [['deprisa', 0.35], ['a paso ligero', 0.175]] as const) {
+    test(`cruzar ${tramo} de la demanda ${ritmo}`, async ({ page }) => {
       test.slow();
       await visita(page);
       const bajar = (p: number) => page.evaluate((p) => {
         const el = document.querySelector<HTMLElement>('[data-parada="demanda"]')!;
         scrollTo({ top: el.offsetTop + (el.offsetHeight - innerHeight) * p, behavior: 'instant' });
       }, p);
-      await bajar(0.45);
+      await bajar(desde);
       await dibujada(page, 'demanda');
       await page.clock.runFor(1500); // la cámara y la luz se asientan
       const base = await capturar(page);
       const analizador = analizadorDestellos(base.ancho, base.alto, ESCALA);
       analizador.anotar(base, 0);
-      for (let ms = 16; 0.45 + (velocidad * ms) / 1000 <= 0.87; ms += 16) {
-        await bajar(0.45 + (velocidad * ms) / 1000);
+      for (let ms = 16; desde + (velocidad * ms) / 1000 <= hasta; ms += 16) {
+        await bajar(desde + (velocidad * ms) / 1000);
         await page.clock.runFor(16);
         analizador.anotar(await capturar(page), ms);
       }

@@ -3,7 +3,7 @@
 export const escenas = [
   { id: 'portal', alto: 1.2, lado: 'centro' },
   { id: 'horizonte', alto: 1.6, lado: 'centro' },
-  { id: 'demanda', alto: 6, lado: 'centro' },
+  { id: 'demanda', alto: 11.7, lado: 'centro' },
   { id: 'gigante', alto: 2, lado: 'derecha', pagina: 'operaciones', fichas: ['diagnostico-empresarial', 'auditoria-de-operaciones', 'rediseno-de-procesos', 'organizacion-del-equipo', 'gestion-de-recursos', 'procedimientos-de-trabajo', 'gestion-documental', 'formacion-y-soporte'] },
   { id: 'binaria', alto: 2, lado: 'izquierda', pagina: 'software', fichas: ['web-orientada-a-ventas', 'landing-page', 'software-a-medida', 'portales-y-aplicaciones', 'integraciones', 'automatizacion', 'agentes-y-asistentes-de-ia', 'ia-privada-y-local', 'infraestructura'] },
   { id: 'magnetar', alto: 2, lado: 'derecha', pagina: 'ciberseguridad', tambien: 'datos', fichas: ['revision-de-seguridad', 'identidad-y-accesos', 'proteccion-de-datos', 'preparacion-de-datos', 'paneles-de-control', 'analisis-de-negocio', 'prediccion-de-demanda', 'seguimiento-de-gestion'] },

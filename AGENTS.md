@@ -40,6 +40,7 @@ WebGL2 propio, sin dependencias, texturas descargadas ni modelos: todo es proced
 - `uFoco` y `uFocoK`: servicio señalado, numerado en el orden de `fichas` de su escena.
 - Lo que se calcula una sola vez (texturas horneadas) va en `adelantar`, a trozos pequeños: el motor pide uno por fotograma desde la escena vecina, y así un teléfono no se queda parado.
 - Si al cruzarla deprisa una escena parpadea, `prisa` dice desde qué velocidad se ve en larga exposición (lo que se mueve deja trazo).
+- `demanda` y `regreso` se montan con las piezas de `astros/_origen/`: `comun.ts` convierte el avance en el estado de todo (`guion` → `Cuadro` → `datos`) y cada pieza (`mundo`, `roca`, `golpes`, `agua`, `gente`, `sistema`, `cosmos`) solo dibuja ese estado. `demanda` cuenta la acreción, así nacen los planetas: cada luz es una roca que cae y cada roca, un cliente. Sus tiempos son de película; `aPelicula` y `aRollo` los pasan de y a scroll. Los botones de `demanda` quitan una condición (`falta`), que llega por `uFoco` y `uFocoK`; un bloque con `data-mando` no se señala solo y apaga una opción antes de encender la siguiente.
 - Los pasos de los bucles dependen de `uCalidad`. Nada parpadea a más de dos veces por segundo en una zona grande (WCAG 2.3.1).
 
 ## Comandos

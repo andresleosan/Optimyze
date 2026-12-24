@@ -21,13 +21,19 @@ const lineas = (texto: string) => Math.ceil(texto.length / 38);
 const ficha = (id: string) => servicio(idioma, rutas.find((x) => x.fichas.some((f) => f.id === id))!.id).fichas[id]!;
 const alto = Object.fromEntries(escenas.map((e) => [e.id, e.alto]));
 const conServicios = escenas.filter((e) => 'fichas' in e);
-const correo = (asunto: string) => `mailto:${negocio.correo}?subject=${encodeURIComponent(asunto)}`;
-// Rótulos sobre las partículas: posición en pantalla (ancho y vertical), ventana de avance (p) en que se leen y peso de la
-// letra, que crece con la presión: la primera consulta pesa 200; el último descuido, 900.
-const rotulos = [
-  { x: 16, y: 46, xv: 34, yv: 56, de: 0.04, a: 0.16, w: 200 }, { x: 80, y: 23, xv: 64, yv: 64, de: 0.12, a: 0.25, w: 320 }, { x: 18, y: 72, xv: 38, yv: 72, de: 0.2, a: 0.34, w: 460 },
-  { x: 25, y: 86, xv: 50, yv: 56, de: 0.355, a: 0.44, w: 620 }, { x: 73, y: 82, xv: 50, yv: 64, de: 0.39, a: 0.475, w: 760 }, { x: 74, y: 17, xv: 50, yv: 72, de: 0.425, a: 0.497, w: 900 },
-];
+const correo = (asunto: string, cuerpo?: string) => `mailto:${negocio.correo}?subject=${encodeURIComponent(asunto)}${cuerpo ? `&body=${encodeURIComponent(cuerpo)}` : ''}`;
+// La demanda, momento a momento: entre qué avances (p) se lee cada texto. En los rótulos, además, dónde (en % de la pantalla,
+// ancha y vertical) y con qué peso: crece con la presión. Lo que se pierde cae en el mismo sitio que lo que llegaba;
+// arriba a la izquierda no va nada: por ahí entra la avalancha.
+const d = t.demanda;
+const css = (x: Record<string, number>) => Object.entries(x).map(([k, v]) => `--${k}:${v}`).join(';');
+const sitios = [{ x: 83, y: 25, xv: 33, yv: 19.5 }, { x: 87, y: 57, xv: 63, yv: 61 }, { x: 15, y: 73, xv: 38, yv: 78 }];
+const llegan = [{ de: 0.184, w: 420 }, { de: 0.204, w: 520 }, { de: 0.224, w: 620 }].map((x, i) => ({ ...sitios[i]!, ...x, a: 0.314 + i * 0.019 }));
+const pierden = [720, 810, 900].map((w, i) => ({ ...sitios[i]!, w, de: 0.3 + i * 0.019, a: 0.39 }));
+const condiciones = [{ de: 0.49, a: 0.553 }, { de: 0.556, a: 0.631 }, { de: 0.634, a: 0.712 }];
+/** La voz del narrador: abajo, en el centro. */
+const voz = (de: number, a: number, y = 85, yv = 66) => css({ x: 50, y, xv: 50, yv, w: 480, de, a });
+const cuerpos = ['sol', 'jupiter', 'luna'];
 const l = (n: number) => libras(n, idioma);
 const precio = {
   primero: { cifra: l(precios.primero.unico), detalle: ui.unPago },
@@ -59,12 +65,56 @@ const urlPaquetes = ruta('paquetes').url[idioma];
 
   <section class="escena demanda" id="demanda" data-parada="demanda" data-lado="centro" style={`--alto:${alto.demanda}`}>
     <div class="frente">
+      <p class="rotulos climax voz">
+        <span data-de style={voz(-0.2, 0.088)}>{d.crece[0]}</span>
+        <span data-de style={voz(0.093, 0.137)}>{d.crece[1]}</span>
+      </p>
+      <p class="rotulos leyenda voz" aria-hidden="true">
+        <span data-de style={voz(0.14, 0.186)}>{d.clientes}</span>
+        <span data-de style={voz(0.242, 0.304, 90, 91)}>{d.ritmo}</span>
+      </p>
       <ul class="rotulos">
-        {[...t.demanda.llegan, ...t.demanda.saturan].map((texto, i) => <li class={i > 2 ? 'mal' : undefined} data-de style={Object.entries(rotulos[i]!).map(([k, v]) => `--${k}:${v}`).join(';')}>{texto}</li>)}
+        {d.llegan.map((texto, i) => <li data-de style={css(llegan[i]!)}>{texto}</li>)}
+        {d.pierden.map((texto, i) => <li class="mal" data-de style={css(pierden[i]!)}>{texto}</li>)}
       </ul>
-      <h2 class="oculto">{t.demanda.titulo}</h2>
-      <p class="titular" style={`--n:${n(t.demanda.orden)}`}>{t.demanda.orden}</p>
-      <p class="apunte">{t.demanda.texto}</p>
+      <p class="rotulos climax">
+        <span data-de style={css({ x: 50, y: 20, xv: 50, yv: 20, w: 750, de: 0.394, a: 0.45 })}>{d.climax[0]}</span>
+        <span data-de style={css({ x: 50, y: 81, xv: 50, yv: 64, w: 750, de: 0.408, a: 0.45 })}>{d.climax[1]}</span>
+        <span data-de style={css({ x: 50, y: 81, xv: 50, yv: 64, w: 750, de: 0.454, a: 0.488 })}>{d.puente}</span>
+      </p>
+      {d.condiciones.map((x, i) => (
+        <div class="momento condicion" data-de style={css(condiciones[i]!)}>
+          <span class="cuerpos" aria-hidden="true">{cuerpos.map((c, j) => <i class:list={[c, { hay: j <= i }]} />)}<b>{x.astro}</b></span>
+          <h3 class="titular">{x.titulo}</h3>
+          <p class="frase">{x.texto}</p>
+        </div>
+      ))}
+      <p class="rotulos climax voz">
+        <span data-de style={voz(0.716, 0.779, 80, 74)}>{d.calma[0]}</span>
+        <span data-de style={voz(0.732, 0.779, 88, 82)}>{d.calma[1]}</span>
+      </p>
+      <div class="momento orden" data-de style={css({ de: 0.783, a: 0.85 })}>
+        <p class="titular" style={`--n:${n(d.orden)}`}>{d.orden}</p>
+        <h2 class="frase">{d.titulo}</h2>
+        <p class="apunte">{d.texto}</p>
+      </div>
+      <div class="momento falta" data-de data-mando style={css({ de: 0.853, a: 0.95 })}>
+        <h3 class="titular" id="falta">{d.falta.titulo}</h3>
+        <div class="quitar" role="group" aria-labelledby="falta">
+          {/* El botón solo existe con la escena delante; sin ella, su nombre va en texto junto al síntoma. */}
+          {d.condiciones.map((x, i) => (
+            <div>
+              <button type="button" aria-pressed="false" aria-describedby={`sintoma-${i}`} data-foco={i} data-correo={correo(d.falta.asunto, d.falta.cuerpoCon.replace('{x}', x.titulo.toLowerCase()))}><i class={`${cuerpos[i]} hay`} />{x.sin}</button>
+              <strong>{x.sin}</strong>
+              <p id={`sintoma-${i}`}>{x.sintoma}</p>
+            </div>
+          ))}
+          <p class="pista">{d.falta.pista}</p>
+        </div>
+        <p class="acciones"><a class="boton" href={correo(d.falta.asunto, d.falta.cuerpo)}>{d.falta.accion}</a></p>
+        <p class="nota">{d.falta.nota[0]}<a href={rutaFicha('diagnostico-empresarial', idioma)}>{d.falta.nota[1]}</a>{d.falta.nota[2]}</p>
+      </div>
+      <p class="rotulos climax"><span data-de style={css({ x: 50, y: 86, xv: 50, yv: 82, w: 700, de: 0.974, a: 1.09 })}>{d.cierre}</span></p>
     </div>
   </section>
 

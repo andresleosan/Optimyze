@@ -72,6 +72,11 @@ export class Pincel {
     return [...this.hechos.values()].every((p) => this.comprobar(p) || p.roto);
   }
 
+  /** Programas ya encargados cuyo nombre empieza así. Sirve para estrenarlos por adelantado. */
+  encargados(prefijo: string) {
+    return [...this.hechos.values()].filter((p) => p.nombre.startsWith(prefijo));
+  }
+
   private comprobar(p: Programa): boolean {
     if (p.listo || p.roto) return p.listo;
     const gl = this.gl;

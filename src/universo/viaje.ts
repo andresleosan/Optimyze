@@ -8,7 +8,7 @@ import { avance, lugarDesdeScroll, poseEn, type Toma } from './nucleo/recorrido'
 const modulos = import.meta.glob<{ astro: Astro; RADIO_ANILLO?: number }>(['./astros/*.ts', '!./astros/_*.ts']);
 
 /** Fotogramas quietos de cada escena (movimiento reducido o pausa). Por defecto, el centro. */
-const QUIETOS: Record<string, number[]> = { portal: [0], horizonte: [0.6], demanda: [0.12, 0.34, 0.53, 0.61, 0.96], agujero: [0.5, 1], regreso: [0.6] };
+const QUIETOS: Record<string, number[]> = { portal: [0], horizonte: [0.6], demanda: [0.015, 0.075, 0.14, 0.215, 0.27, 0.35, 0.42, 0.472, 0.527, 0.585, 0.677, 0.745, 0.81, 0.885, 0.99], agujero: [0.5, 1], regreso: [0.6] };
 const TOPE_POLVO = 9; // unidades de mundo por fotograma: por encima, la estela no crece más
 const LEJOS: readonly Toma[] = [{ p: 0, ojo: [0, 0, 60] }];
 
@@ -19,6 +19,8 @@ interface Parada {
   tomas: readonly Toma[];
   servicios: HTMLElement[];
   anillo: HTMLElement | null;
+  /** Bloque cuyos botones cambian la escena, y entre qué avances se ve. */
+  mando: { el: HTMLElement; de: number; a: number } | null;
 }
 
 export function montarViaje(canvas: HTMLCanvasElement): void {
@@ -27,8 +29,9 @@ export function montarViaje(canvas: HTMLCanvasElement): void {
   // Ayudas de prueba sin GPU: `?software` permite el dibujo por software; `?directo` va al fotograma exacto del scroll, sin inercia.
   const directo = consulta.has('directo');
   const software = directo || consulta.has('software');
+  const mandoDe = (el: HTMLElement | null) => el && { el, de: Number(el.style.getPropertyValue('--de')), a: Number(el.style.getPropertyValue('--a')) };
   const paradas: Parada[] = [...document.querySelectorAll<HTMLElement>('[data-parada]')].map((el) => ({
-    el, id: el.dataset.parada!, astro: null, tomas: LEJOS, servicios: [...el.querySelectorAll<HTMLElement>('[data-foco]:not(canvas)')], anillo: el.querySelector<HTMLElement>('[data-anillo]'),
+    el, id: el.dataset.parada!, astro: null, tomas: LEJOS, servicios: [...el.querySelectorAll<HTMLElement>('[data-foco]:not(canvas)')], anillo: el.querySelector<HTMLElement>('[data-anillo]'), mando: mandoDe(el.querySelector<HTMLElement>('[data-mando]')),
   }));
   if (!paradas.length) return;
   let motor: Motor;
@@ -45,7 +48,7 @@ export function montarViaje(canvas: HTMLCanvasElement): void {
   const focoFijo = Number(canvas.dataset.foco ?? -1);
 
   let tramos: [number, number][] = [];
-  let u = 0, vel = 0, luz = 0, reloj = 0, foco = -1, focoK = 0, senalado = -1;
+  let u = 0, vel = 0, luz = 0, reloj = 0, foco = -1, focoK = 0, senalado = -1, fijado = -1, encendido = -1, mandoVisto = false, tocado = false;
   let polvo: V3 = [0, 0, 0];
   let ojoAntes: V3 | null = null;
   let ultimo: number | null = null, raf = 0, sucio = true, vivo = false;
@@ -143,39 +146,87 @@ export function montarViaje(canvas: HTMLCanvasElement): void {
   addEventListener('scroll', () => { ultimaActividad = performance.now(); }, { passive: true });
 
   // --- señalar un servicio de la lista enciende su elemento en la escena ---
-  for (const p of paradas)
+  for (const p of paradas) {
+    const boton = p.mando?.el.querySelector<HTMLAnchorElement>('.boton'), sinNada = boton?.href;
     p.servicios.forEach((s, k) => {
-      const entrar = () => { senalado = k; sucio = true; ultimaActividad = performance.now(); };
+      const entrar = (ev: Event) => {
+        if (p.mando && (ev as PointerEvent).pointerType === 'touch') return; // con el dedo se pulsa: rozarlo al desplazarse no cambia nada
+        senalado = k; sucio = true; ultimaActividad = performance.now();
+        tocado ||= !!p.mando;
+      };
       const salir = () => { if (senalado === k) senalado = -1; sucio = true; };
       s.addEventListener('pointerenter', entrar);
       s.addEventListener('focusin', entrar);
       s.addEventListener('pointerleave', salir);
       s.addEventListener('focusout', salir);
+      if (p.mando) s.addEventListener('click', () => {
+        const quitar = fijado !== k;
+        tocado = true;
+        soltar();
+        if (quitar) {
+          fijado = k;
+          s.setAttribute('aria-pressed', 'true');
+        }
+        if (boton) boton.href = quitar ? s.dataset.correo! : sinNada!; // el correo empieza por lo que ha quitado
+        sucio = true;
+        ultimaActividad = performance.now();
+      });
     });
+  }
+  function soltar() {
+    if (fijado >= 0) for (const s of paradas[activa]!.servicios) s.setAttribute('aria-pressed', 'false');
+    fijado = senalado = -1;
+  }
+  // Los botones solo se ven en su momento: si el tabulador llega antes o después, la página va hasta él.
+  paradas.forEach(({ mando }, i) => mando?.el.addEventListener('focusin', () => {
+    if (mandoVisto || getComputedStyle(mando.el).position !== 'absolute') return;
+    const [a, b] = tramos[i]!;
+    scrollTo({ top: a + ((b - a) * (mando.de + mando.a)) / 2, behavior: 'instant' });
+  }));
 
   let activa = -1;
   function repartir(lugar: number, dt: number) {
     const i = Math.min(paradas.length - 1, Math.floor(lugar / 2 + 0.25)); // la escena cuyo texto manda
     for (const j of [i - 1, i, i + 1]) paradas[j]?.el.style.setProperty('--p', (lugar - 2 * j).toFixed(4));
+    const { mando, servicios } = paradas[i]!, k = lugar - 2 * i;
+    // Fuera de su momento los botones no se pueden pulsar, y lo que se quitó vuelve.
+    const ver = (si: boolean) => {
+      if (si === mandoVisto) return;
+      paradas[activa]!.mando!.el.toggleAttribute('data-ve', si);
+      if (!si) soltar();
+      mandoVisto = si;
+    };
     if (i !== activa) {
-      if (activa >= 0) delete paradas[activa]!.el.dataset.activa;
+      ver(false);
+      if (activa >= 0) {
+        delete paradas[activa]!.el.dataset.activa;
+        paradas[activa]!.servicios.forEach((s) => s.removeAttribute('data-encendido'));
+      }
       activa = i;
       paradas[i]!.el.dataset.activa = '';
       raiz.dataset.escena = paradas[i]!.id;
-      foco = senalado = -1;
+      if (!mando) senalado = -1; // al mando se llega con el foco ya puesto en un botón
+      foco = encendido = -1;
       focoK = 0;
       porCargar = true;
     }
+    if (mando) ver(k > mando.de + 0.007 && k < mando.a - 0.007);
     // Sin cursor, el recorrido va señalando los servicios uno a uno.
-    const n = paradas[i]!.servicios.length, k = lugar - 2 * i;
-    const auto = n && k > 0.12 && k < 0.92 ? Math.min(n - 1, Math.floor(((k - 0.12) / 0.8) * n)) : -1;
-    const nuevo = focoFijo >= 0 ? focoFijo : senalado >= 0 ? senalado : auto;
-    if (nuevo !== foco) {
-      paradas[i]!.servicios.forEach((s, j) => s.toggleAttribute('data-encendido', j === nuevo));
+    const n = servicios.length;
+    // Con mando, y hasta que alguien lo toca, enseña una vez qué pasa si falta la última.
+    const auto = mando ? (!tocado && k > mando.de + 0.045 && k < mando.a - 0.012 ? n - 1 : -1) : n && k > 0.12 && k < 0.92 ? Math.min(n - 1, Math.floor(((k - 0.12) / 0.8) * n)) : -1;
+    const nuevo = focoFijo >= 0 ? focoFijo : senalado >= 0 ? senalado : fijado >= 0 ? fijado : auto;
+    if (nuevo !== encendido) {
+      servicios.forEach((s, j) => s.toggleAttribute('data-encendido', j === nuevo));
+      encendido = nuevo;
+    }
+    // Con mando cambia el mundo entero: primero se apaga lo anterior y luego entra lo nuevo (quieto, dt = 1, de una vez).
+    if (nuevo !== foco && !(mando && focoK > 0.02 && dt < 1)) {
       if (focoK > 0.05 && nuevo >= 0) focoK *= 0.35;
       foco = nuevo;
     }
-    focoK = T.seguir(focoK, foco >= 0 ? 1 : 0, dt, 5);
+    const pide = foco >= 0 && foco === nuevo ? 1 : 0;
+    focoK = mando && dt < 1 ? focoK + T.clamp(pide - focoK, -1.6 * dt, 0.9 * dt) : T.seguir(focoK, pide, dt, 5); // con mando, a ritmo constante: da tiempo a ver qué pasa
   }
 
   function paso(ahora: number) {
@@ -186,7 +237,8 @@ export function montarViaje(canvas: HTMLCanvasElement): void {
     if (fija()) {
       const i = lugar.i + (lugar.viaje && lugar.k > 0.5 ? 1 : 0), k = lugar.viaje ? (lugar.k > 0.5 ? 0 : 1) : lugar.k;
       const q = QUIETOS[paradas[i]!.id] ?? [0.5];
-      const nueva = 2 * i + q[Math.min(q.length - 1, Math.floor(k * q.length))]!;
+      // Donde el texto va por momentos, el fotograma más cercano: es el que casa con lo que se lee.
+      const nueva = 2 * i + (paradas[i]!.mando ? q.reduce((m, x) => (Math.abs(x - k) < Math.abs(m - k) ? x : m)) : q[Math.min(q.length - 1, Math.floor(k * q.length))]!);
       const antes = foco;
       repartir(2 * i + k, 1);
       if (nueva === u && foco === antes && !sucio && motor.listo) return;

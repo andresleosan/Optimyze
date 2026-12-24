@@ -1,0 +1,39 @@
+{
+  "id": "WEB-22",
+  "titulo": "Escena de la demanda: la acreción, el nacimiento de un planeta y las tres condiciones",
+  "estado": "parcial",
+  "responsable": "desarrollo",
+  "criterio": [
+    "La escena anterior a «El orden correcto» se apoya en un fenómeno real, la acreción: cada luz es una roca con hielo que arde al caer y representa un cliente. Caen antes de que el suelo se enfríe, el mundo se funde y su agua se escapa en vapor.",
+    "Las condiciones llegan de una en una: la estrella (valores y objetivos), Júpiter (estrategia) y la Luna (infraestructura). Después el vapor se vuelve lluvia, la lluvia, mares, y las mismas rocas entran en calma.",
+    "El visitante puede quitar una condición y ver qué pasa; el botón de correo lleva escrita la que ha quitado.",
+    "La historia se lee completa sin JavaScript, sin WebGL y con movimiento reducido.",
+    "Ningún tramo supera el límite de destellos de WCAG 2.3.1."
+  ],
+  "depende": [
+    "WEB-21"
+  ],
+  "comprueba": [],
+  "recursos": [
+    "src/universo/astros/demanda.ts",
+    "src/universo/astros/regreso.ts",
+    "src/universo/astros/_origen",
+    "src/universo/viaje.ts",
+    "src/components/Viaje.astro",
+    "src/estilos/viaje.css",
+    "src/textos",
+    "e2e"
+  ],
+  "hecho": "La primera roca seguida de cerca, la avalancha con impactos, suelo fundido y vapor que se escapa, la estrella tapada por el polvo, las tres condiciones, la lluvia y los mares, los botones y los textos en dos idiomas.",
+  "falta": "Verla en un teléfono y en un ordenador con GPU, y que el dueño confirme los textos.",
+  "bloqueo": "",
+  "siguiente": "Revisión del dueño en la vista previa.",
+  "evidencia": [
+    "2026-12-24 · pnpm check, pnpm test (18), pnpm build y pnpm check:release correctos (astros: 135,3 kB de 160)",
+    "2026-12-24 · Pruebas de escena a 360 y 1280 px: 13 pasadas, 1 omitida por talla. Las de documento, también. La de los botones falla además si un sombreador no compila.",
+    "2026-12-24 · Destellos (WCAG 2.3.1): 12 de 12 con la versión final",
+    "2026-12-24 · Por software y en nivel 0 (360x640), el peor momento de la escena pide 1,4 veces el fotograma de la más cara de las demás, y carga un 13 % más despacio que su versión anterior.",
+    "2026-12-24 · Sin probar todavía en un teléfono ni con GPU: aquí todo se dibuja por software."
+  ],
+  "actualizado": "2026-12-24"
+}

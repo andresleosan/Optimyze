@@ -8,7 +8,7 @@ const idiomas = ['en', 'es'] as const;
 /** La portada, ya cargada, en flujo normal: todas las escenas a la vista, en orden, con sus enlaces, y se llega a contacto. */
 async function leerPortada(page: Page, idioma: (typeof idiomas)[number]) {
   const secciones = await page.locator('[data-parada]').evaluateAll((els) => els.map((el) => {
-    const textos = [...el.querySelectorAll<HTMLElement>('h1, h2, h3, p, li')].filter((x) => !x.closest('.oculto'));
+    const textos = [...el.querySelectorAll<HTMLElement>('h1, h2, h3, p, li')].filter((x) => !x.closest('.oculto, .leyenda, .pista')); // leyenda y pista hablan de la escena: solo salen con ella
     return {
       id: (el as HTMLElement).dataset.parada,
       arriba: el.getBoundingClientRect().top,
@@ -25,6 +25,8 @@ async function leerPortada(page: Page, idioma: (typeof idiomas)[number]) {
     expect(s.tapados, s.id).toEqual([]);
     if ('fichas' in escena) expect(s.enlaces).toEqual(escena.fichas.map((id) => rutaFicha(id, idioma)));
   }
+  await expect(page.locator('.demanda button').first(), 'sin escena, los botones no harían nada').toBeHidden();
+  await expect(page.locator('.demanda .quitar strong')).toHaveCount(3);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desplazamiento horizontal').toBe(true);
 
   const abrir = page.locator('.cabecera .abrir');
@@ -114,8 +116,25 @@ test('los títulos de las escenas no se salen ni pisan el texto de delante', asy
             return { x0: c.left, x1: c.right, y0: base - m.actualBoundingBoxAscent * k, y1: base + m.actualBoundingBoxDescent * k };
           });
         };
+        // La demanda va por momentos: solo comparten pantalla los que coinciden en el tiempo.
+        if (escena.dataset.parada === 'demanda') {
+          const num = (el: HTMLElement, v: string) => Number(el.style.getPropertyValue(v));
+          const textos = [...escena.querySelectorAll<HTMLElement>('[data-de]')].flatMap((m) => {
+            const hojas = m.matches('.momento') ? [...m.querySelectorAll('.titular, .frase, .apunte, button, .quitar p, .acciones a')] : [m];
+            return hojas.map((x) => ({ x, cajas: lineas(x), de: num(m, '--de'), a: num(m, '--a'), sintoma: x.matches('.quitar p') }));
+          });
+          const res: string[] = [], dice = (x: Element) => x.textContent!.trim().slice(0, 24);
+          textos.forEach((a, i) => {
+            for (const c of a.cajas) if (c.x0 < -1 || c.x1 > innerWidth + 1 || c.y0 < 60 || c.y1 > innerHeight + 1) res.push(`demanda: «${dice(a.x)}» fuera de pantalla o bajo la cabecera`);
+            for (const b of textos.slice(i + 1)) {
+              if ((a.sintoma && b.sintoma) || Math.min(a.a, b.a) - Math.max(a.de, b.de) < 0.03) continue; // los síntomas comparten hueco; los relevos se cruzan un instante
+              if (a.cajas.some((c) => b.cajas.some((e) => Math.min(c.x1, e.x1) - Math.max(c.x0, e.x0) > 1 && Math.min(c.y1, e.y1) - Math.max(c.y0, e.y0) > 1))) res.push(`demanda: «${dice(a.x)}» pisa «${dice(b.x)}»`);
+            }
+          });
+          return [...new Set(res)];
+        }
         const titulo = [...escena.querySelectorAll('.titular, .linea')].flatMap(lineas);
-        const frente = [...escena.querySelectorAll('.frente > :not(.rotulos, .oculto)')].filter((x) => !x.matches('.titular, .linea') && !x.querySelector('.titular, .linea')).flatMap(lineas);
+        const frente = [...escena.querySelectorAll('.frente > :not(.oculto)')].filter((x) => !x.matches('.titular, .linea') && !x.querySelector('.titular, .linea')).flatMap(lineas);
         const n = Math.round, id = escena.dataset.parada, res: string[] = [];
         for (const c of [...titulo, ...frente])
           if (c.x0 < -1 || c.x1 > innerWidth + 1 || c.y0 < -1 || c.y1 > innerHeight + 1) res.push(`${id}: fuera de pantalla x ${n(c.x0)}..${n(c.x1)}, y ${n(c.y0)}..${n(c.y1)}`);

@@ -102,15 +102,58 @@ test.describe('con movimiento reducido', () => {
 });
 
 test('con el tabulador se llega al texto de cualquier escena', async ({ page }) => {
+  test.slow(); // dos escenas nuevas, dibujadas por software
   await page.goto('/?directo&nivel=0');
   await page.locator('html[data-listo]').waitFor({ timeout: 45_000 });
   await page.locator('.portal .boton').last().focus();
+  // Los botones de la demanda solo se ven al final de su escena: el tabulador lleva hasta allí.
   await page.keyboard.press('Tab');
+  await expect(page.locator('.demanda button').first()).toBeFocused();
+  await expect(page.locator('.falta[data-ve]')).toHaveCSS('opacity', '1', { timeout: 45_000 });
+  await expect(page.locator('html')).toHaveAttribute('data-escena', 'demanda');
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
   const siguiente = page.locator('.gigante .frente a').first();
   await expect(siguiente).toBeFocused();
   await expect(siguiente).toBeInViewport();
   await expect(page.locator('.gigante .frente')).toHaveCSS('opacity', '1');
   await expect(page.locator('html')).toHaveAttribute('data-escena', 'gigante', { timeout: 45_000 });
+});
+
+test('quitar una condición cambia el mundo; al volver a pulsar o al irse, vuelve', async ({ page }, info) => {
+  test.skip(info.project.name !== 'movil-360', 'fija su propia talla: basta una vez');
+  test.slow();
+  await page.setViewportSize({ width: 360, height: 600 }); // cada pulsación redibuja la escena más cara
+  const rotos: string[] = []; // un sombreador que no compila no para la escena: solo deja un hueco y lo dice en la consola
+  page.on('console', (m) => { if (m.type() === 'error' && m.text().includes('[universo]')) rotos.push(m.text().slice(0, 300)); });
+  await page.goto('/?directo&nivel=0');
+  await aislar(page, false);
+  const botones = page.locator('.demanda button');
+  await expect(page.locator('.falta'), 'antes de verse no se traga los toques').toHaveCSS('pointer-events', 'none');
+  await ir(page, 'demanda', 0.872);
+  const lienzo = async () => {
+    await page.mouse.move(2, 200);
+    await fotograma(page);
+    const tapar = await page.addStyleTag({ content: 'header, main, footer { opacity: 0 }' });
+    const f = await capturar(page);
+    await tapar.evaluate((el) => (el as Element).remove());
+    return f;
+  };
+  const entero = await lienzo();
+  await ir(page, 'demanda', 0.92);
+  await expect(botones.nth(2), 'sin tocar nada, enseña una').toHaveAttribute('data-encendido');
+  await expect(botones.nth(2)).toHaveAttribute('aria-pressed', 'false');
+  await botones.nth(2).click();
+  await expect(botones.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#sintoma-2')).toHaveCSS('opacity', '1');
+  expect(iguales(entero, await lienzo()), 'sin la Luna').toBe(false);
+  await botones.nth(0).click();
+  await expect(page.locator('.demanda button[aria-pressed="true"]')).toHaveCount(1);
+  await botones.nth(0).click();
+  await expect(page.locator('.demanda button[aria-pressed="true"], .demanda [data-encendido]')).toHaveCount(0);
+  await botones.nth(1).click();
+  await ir(page, 'demanda', 0.6);
+  await expect(page.locator('.demanda button[aria-pressed="true"], .demanda [data-encendido]')).toHaveCount(0);
+  expect(rotos).toEqual([]);
 });
 
 test('la pausa congela la escena y se recuerda al recargar', async ({ page }) => {

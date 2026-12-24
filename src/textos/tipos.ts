@@ -60,6 +60,18 @@ export interface TextoServicio {
   asunto: string;
 }
 
+/** Una de las tres condiciones de `demanda`. */
+export interface TextoCondicion {
+  titulo: string;
+  /** Qué hace su astro, en cuatro o cinco palabras; solo sale con la escena. */
+  astro: string;
+  /** Una frase: qué se decide ahí. */
+  texto: string;
+  /** Botón que la quita y síntoma que aparece en el negocio. */
+  sin: string;
+  sintoma: string;
+}
+
 /** Una escena del viaje con servicios. */
 export interface TextoEscena {
   /** Una o dos palabras gigantes, detrás del astro. */
@@ -136,13 +148,30 @@ export interface TextoInicio {
   portada: { texto: string; accion: string; bajar: string };
   horizonte: { titular: string };
   demanda: {
-    /** Rótulos sueltos sobre las partículas. */
+    /** La voz del narrador al empezar, mientras cae la primera roca. */
+    crece: [string, string];
+    /** Dicen qué se está viendo; sin la escena no se muestran. */
+    clientes: string;
+    ritmo: string;
+    /** Lo que llega y, en el mismo orden, cómo se estropea: la palabra se queda y gana un adjetivo. */
     llegan: [string, string, string];
-    saturan: [string, string, string];
+    pierden: [string, string, string];
+    climax: [string, string];
+    /** Lleva del desastre a las tres condiciones. */
+    puente: string;
+    /** En orden: estrella, Júpiter, Luna. */
+    condiciones: [TextoCondicion, TextoCondicion, TextoCondicion];
+    /** Con las tres puestas: la misma avalancha, en calma. */
+    calma: [string, string];
     orden: string;
     /** H2 y párrafo que cuentan la escena a quien no la ve. */
     titulo: string;
+    /** De 30 a 50 palabras: responde al H2 y nada más. */
     texto: string;
+    /** Sobre el plano final: un sistema entre miles. */
+    cierre: string;
+    /** `nota`: qué pasa al pulsar y qué cuesta; el trozo del medio enlaza al servicio. `cuerpo`: principio del correo, y con `{x}` si ha quitado una. */
+    falta: { titulo: string; pista: string; accion: string; asunto: string; nota: [string, string, string]; cuerpo: string; cuerpoCon: string };
   };
   /** Clave: id de la escena. */
   escenas: Record<'gigante' | 'binaria' | 'magnetar' | 'galaxia' | 'nebulosa' | 'regreso' | 'cometa', TextoEscena>;
